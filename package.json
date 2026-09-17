@@ -1,0 +1,5 @@
+{
+  "name": "kottackal-website", "private": true,
+  "scripts": { "dev": "concurrently \"npm --prefix client run dev\" \"npm --prefix server run dev\"", "build": "npm --prefix client run build", "start": "npm --prefix server start", "install:all": "npm install && npm --prefix client install && npm --prefix server install" },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}
