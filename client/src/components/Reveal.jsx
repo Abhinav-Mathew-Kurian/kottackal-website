@@ -1,47 +1,16 @@
-import { motion } from 'framer-motion'
-
-const EASE = [0.22, 1, 0.36, 1]
-
-export default function Reveal({ children, delay = 0, y = 28, className, as = 'div' }) {
-  const Tag = motion[as] || motion.div
-  return (
-    <Tag
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.65, delay, ease: EASE }}
-    >
-      {children}
-    </Tag>
-  )
+/*
+  Sections no longer fade in as you scroll: one authored moment per page beats an entrance on every
+  section (Taste motion rules; frontend-design; Emil's choreograph). These stay as plain wrappers so
+  the markup keeps its structure.
+*/
+export default function Reveal({ children, className, as: Tag = 'div' }) {
+  return <Tag className={className}>{children}</Tag>
 }
 
-export function Stagger({ children, className, delayStep = 0.08 }) {
-  return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ staggerChildren: delayStep }}
-    >
-      {children}
-    </motion.div>
-  )
+export function Stagger({ children, className }) {
+  return <div className={className}>{children}</div>
 }
 
-export function StaggerItem({ children, className, y = 24, as = 'div' }) {
-  const Tag = motion[as] || motion.div
-  return (
-    <Tag
-      className={className}
-      variants={{
-        hidden: { opacity: 0, y },
-        show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
-      }}
-    >
-      {children}
-    </Tag>
-  )
+export function StaggerItem({ children, className, as: Tag = 'div' }) {
+  return <Tag className={className}>{children}</Tag>
 }

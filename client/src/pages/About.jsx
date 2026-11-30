@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { STATS, heroImage } from '../data.js'
+import { PROOF, PARTNERS, heroImage } from '../data.js'
 import { ArrowIcon } from '../icons.jsx'
 import Reveal from '../components/Reveal.jsx'
 import FeatureGrid from '../components/FeatureGrid.jsx'
@@ -39,10 +39,10 @@ export default function About() {
           </p>
         </Reveal>
         <Reveal delay={0.1} className="story-stats">
-          {STATS.map(([n, label]) => (
-            <div key={label}>
-              <b>{n}</b>
-              <span>{label}</span>
+          {PROOF.slice(0, 3).map((p) => (
+            <div key={p.label}>
+              <b>{p.text ?? `${p.value}${p.suffix || ''}`}</b>
+              <span>{p.label}</span>
             </div>
           ))}
         </Reveal>

@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion'
 import { TEAM } from '../data.js'
 import { Stagger, StaggerItem } from './Reveal.jsx'
+import { InstrumentChrome, spotlight } from './Instrument.jsx'
 
 export default function TeamGrid({ limit }) {
   const members = limit ? TEAM.slice(0, limit) : TEAM
@@ -9,11 +9,12 @@ export default function TeamGrid({ limit }) {
     <Stagger className="team-grid">
       {members.map((member) => (
         <StaggerItem key={member.role}>
-          <motion.div className="team-card" whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}>
+          <div className="team-card inst" onPointerMove={spotlight}>
+            <InstrumentChrome />
             <span className="avatar">{member.role.match(/\b[A-Z]/g)?.slice(0, 2).join('')}</span>
             <h3>{member.role}</h3>
             <p>{member.blurb}</p>
-          </motion.div>
+          </div>
         </StaggerItem>
       ))}
     </Stagger>

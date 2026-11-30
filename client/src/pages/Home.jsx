@@ -1,173 +1,53 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { PRODUCTS, HERO_SLIDES, STATS, BLOG_POSTS, earthImage } from '../data.js'
+import { PROOF, BLOG_POSTS, CONTACT_EMAIL } from '../data.js'
 import { ArrowIcon } from '../icons.jsx'
 import Reveal, { Stagger, StaggerItem } from '../components/Reveal.jsx'
-import FeatureGrid from '../components/FeatureGrid.jsx'
+import HeroCarousel from '../components/HeroCarousel.jsx'
+import PartnerMarquee from '../components/PartnerMarquee.jsx'
+import ProductShowcase from '../components/ProductShowcase.jsx'
+import TrustQBand from '../components/TrustQBand.jsx'
 import TeamGrid from '../components/TeamGrid.jsx'
 import BlogCard from '../components/BlogCard.jsx'
-import OrbitDiagram from '../components/OrbitDiagram.jsx'
-import DnaHelix from '../components/DnaHelix.jsx'
-import ParticleSwirl from '../components/ParticleSwirl.jsx'
-import intelligenceLayerImage from '../assets/intelligence-layer.png'
-
-const CARD_ART = { healthcare: DnaHelix, quantum: ParticleSwirl }
+import EvidenceFlow from '../components/EvidenceFlow.jsx'
+import IntelligenceLayer from '../components/IntelligenceLayer.jsx'
 
 export default function Home() {
-  const [hero, setHero] = useState(0)
+  const [active, setActive] = useState(0)
   const location = useLocation()
   const navigate = useNavigate()
 
   const goTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-  const nextHero = () => setHero((i) => (i + 1) % HERO_SLIDES.length)
-  const prevHero = () => setHero((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-
-  useEffect(() => {
-    const id = setTimeout(nextHero, 5000)
-    return () => clearTimeout(id)
-  }, [hero])
 
   useEffect(() => {
     const target = location.state?.scrollTo
     if (target) {
-      requestAnimationFrame(() => goTo(target))
+      requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView())
       navigate('.', { replace: true, state: {} })
     }
   }, [location.state])
 
   return (
     <>
-      <section id="home" className="hero">
-        <div className="hero-track" style={{ transform: `translateX(-${hero * 100}%)` }}>
-          {HERO_SLIDES.map((s, i) => (
-            <div className={`hero-slide ${s.theme || ''}`} key={i}>
-              <div className="hero-slide-image" style={{ backgroundImage: `url(${s.image})` }} />
-              <div className="hero-slide-fade" />
-              <div className="hero-copy">
-                {s.kind === 'intro' ? (
-                  <>
-                    <p className="eyebrow">{s.eyebrow}</p>
-                    <h1>
-                      Applied<br />technology<br />for a more<br />
-                      <strong>resilient tomorrow.</strong>
-                    </h1>
-                    <p>
-                      Kottackal Business Solutions builds deep, technically serious products
-                      across healthcare, trade finance, and energy infrastructure.
-                    </p>
-                    <div className="btn-row">
-                      <button className="primary" onClick={() => goTo('products')}>
-                        Explore our products <ArrowIcon />
-                      </button>
-                      <Link className="secondary" to="/about">Learn about us</Link>
-                    </div>
-                    <small>— THIRUVANANTHAPURAM, KERALA, INDIA</small>
-                  </>
-                ) : (
-                  <>
-                    <p className="eyebrow">{s.tag}</p>
-                    <h1>
-                      {s.name}<br />
-                      <strong>{s.headline}</strong>
-                    </h1>
-                    <p>{s.body}</p>
-                    <div className="btn-row">
-                      <Link className="primary" to={`/products/${s.slug}`}>
-                        Explore {s.name} <ArrowIcon />
-                      </Link>
-                      <Link className="secondary" to="/about">Learn about us</Link>
-                    </div>
-                    <small>— {s.tag}</small>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <button className="hero-nav prev" aria-label="Previous slide" onClick={prevHero}>
-          <ArrowIcon style={{ transform: 'rotate(180deg)' }} />
-        </button>
-        <button className="hero-nav next" aria-label="Next slide" onClick={nextHero}>
-          <ArrowIcon />
-        </button>
-
-        <div className="hero-caption">
-          <p>TECHNOLOGY<br />FOR PEOPLE,<br />INDUSTRIES<br />AND A CLEANER<br />TOMORROW.</p>
-          <span className="rule" />
-        </div>
-
-        <div className="hero-numbers">
-          {HERO_SLIDES.map((_, i) => (
-            <button
-              key={i}
-              className={i === hero ? 'active' : ''}
-              aria-label={`Show slide ${i + 1}`}
-              onClick={() => setHero(i)}
-            >
-              {String(i + 1).padStart(2, '0')}
-            </button>
-          ))}
-          <span>BUILD<br />SOLVE<br />SCALE</span>
-        </div>
-      </section>
+      <HeroCarousel goTo={goTo} />
+      <PartnerMarquee />
 
       <section id="products" className="products">
         <div className="products-head-row">
           <Reveal className="products-head">
             <p className="eyebrow">OUR PRODUCTS</p>
-            <h2>Different<br />domains.<br /><em>A common<br />purpose.<span className="cursor" /></em></h2>
-            <p>Four focused products.<br />Built for real-world impact.</p>
-            <button className="scroll-cta" onClick={() => document.querySelector('.cards')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
-              <span className="round small"><ArrowIcon style={{ transform: 'rotate(90deg)' }} /></span>
-              Explore our products
-            </button>
+            <h2>Different<br />domains.<br /><em>A common<br />purpose.</em></h2>
+            <p>Four products, each built for a field where a wrong answer is expensive, and each one shows how it reached its answer.</p>
           </Reveal>
-          <motion.div
-            className="products-visual"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.2 }}
-          >
-            <OrbitDiagram />
-          </motion.div>
+          <div className="products-visual">
+            <EvidenceFlow active={active} onSelect={setActive} />
+          </div>
         </div>
 
-        <Stagger className="cards">
-          {PRODUCTS.map((p) => {
-            const Art = CARD_ART[p.theme]
-            return (
-              <StaggerItem key={p.name}>
-                <motion.div whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}>
-                  <Link className={`card ${p.theme}`} to={`/products/${p.slug}`}>
-                    <div className="card-art" style={{ backgroundImage: `url(${p.image})` }} aria-hidden="true" />
-                    {Art && <div className="card-art-overlay" aria-hidden="true"><Art /></div>}
-                    <span className="card-arrow"><ArrowIcon /></span>
-                    <div className="card-body">
-                      <p className="eyebrow">{p.tag}</p>
-                      <h3>{p.name}</h3>
-                      <p>{p.headline}</p>
-                      <p className="fine">{p.body}</p>
-                      <div className="chips">
-                        {p.tags.map((t) => <span key={t}>{t}</span>)}
-                      </div>
-                      <span className="card-explore">Explore {p.short} <ArrowIcon /></span>
-                    </div>
-                  </Link>
-                </motion.div>
-              </StaggerItem>
-            )
-          })}
-        </Stagger>
-
-        <div className="products-scrollbar">
-          <span>ENGINEERING</span>
-          <i />
-          <span>FOUR DOMAINS. A BRIGHTER TOMORROW.</span>
-        </div>
+        <ProductShowcase active={active} setActive={setActive} />
       </section>
+
+      <TrustQBand />
 
       <section id="why" className="why">
         <div className="why-intro">
@@ -175,32 +55,29 @@ export default function Home() {
             <p className="eyebrow">OUR INTELLIGENCE LAYER</p>
             <h2>Trusted Intelligence<br />for <em>real-world decisions.</em></h2>
             <p>
-              Our proprietary intelligence layer combines domain knowledge, verifiable evidence,
-              and calibrated confidence to deliver outcomes you can trust.
+              Every product runs on the same layer: domain knowledge, verifiable evidence and
+              calibrated confidence, so each answer arrives with the reasons behind it.
             </p>
             <div className="btn-row">
-              <Link className="primary dark" to="/about">Our approach <ArrowIcon /></Link>
-              <button className="secondary" onClick={() => goTo('products')}>Explore products</button>
+              <Link className="primary" to="/about">How we work <ArrowIcon /></Link>
             </div>
           </Reveal>
-
-          <motion.div
-            className="intel-diagram-wrap"
-            initial={{ opacity: 0, scale: 0.97 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <img src={intelligenceLayerImage} alt="Trusted intelligence layer: domain knowledge, real-world data, regulations, research, and live signals feed into decision, confidence, and evidence layers, producing safer decisions, operational impact, and trust at scale." />
-          </motion.div>
+          <Reveal y={0} className="intel-reveal intel-card"><IntelligenceLayer /></Reveal>
         </div>
+      </section>
 
-        <FeatureGrid />
-
-        <div className="why-bottombar">
-          <span>KOTTACKAL BUSINESS SOLUTIONS</span>
-          <i />
-          <span>ENGINEERING A MORE RESILIENT TOMORROW.</span>
+      <section className="impact">
+        <div className="impact-head">
+          <p className="eyebrow">RESULTS SO FAR</p>
+        </div>
+        <Reveal><h2>What the products have shown.</h2></Reveal>
+        <div className="stats">
+          {PROOF.map((p) => (
+            <p key={p.label}>
+              <b>{p.text}</b>
+              {p.label}
+            </p>
+          ))}
         </div>
       </section>
 
@@ -208,12 +85,12 @@ export default function Home() {
         <Reveal className="team-head">
           <p className="eyebrow">OUR TEAM</p>
           <h2>The people behind the systems.</h2>
-          <p>A small team, spread across each product line.</p>
+          <p>A small team, with a lead for each product line.</p>
         </Reveal>
         <TeamGrid limit={3} />
-        <Reveal delay={0.15} className="section-cta">
+        <div className="section-cta">
           <Link className="secondary" to="/about">Meet the full team <ArrowIcon /></Link>
-        </Reveal>
+        </div>
       </section>
 
       <section className="blog-teaser">
@@ -229,52 +106,23 @@ export default function Home() {
             </StaggerItem>
           ))}
         </Stagger>
-        <Reveal delay={0.15} className="section-cta">
+        <div className="section-cta">
           <Link className="secondary" to="/blog">Read all posts <ArrowIcon /></Link>
-        </Reveal>
-      </section>
-
-      <section className="impact">
-        <div className="impact-glow" aria-hidden="true">
-          <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="impactGlow" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#5b8dff" stopOpacity="0" />
-                <stop offset="35%" stopColor="#5b8dff" stopOpacity=".9" />
-                <stop offset="68%" stopColor="#8a5ef0" stopOpacity=".9" />
-                <stop offset="100%" stopColor="#c65ef0" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path d="M0,150 C 250,150 300,20 620,20 C 900,20 950,110 1200,90" fill="none" stroke="url(#impactGlow)" strokeWidth="2.5" />
-          </svg>
         </div>
-        <div className="impact-head">
-          <p className="eyebrow">EARLY IMPACT (ILLUSTRATIVE)</p>
-          <small>These numbers are placeholders and to be confirmed.</small>
-        </div>
-        <Reveal><h2>Progress in motion.</h2></Reveal>
-        <Stagger className="stats">
-          {STATS.map(([n, label]) => (
-            <StaggerItem key={label} as="p" y={16}>
-              <b>{n}</b> {label}
-            </StaggerItem>
-          ))}
-        </Stagger>
       </section>
 
       <section id="contact" className="contact">
         <Reveal className="contact-copy">
-          <p className="eyebrow">LET&rsquo;S BUILD WHAT&rsquo;S NEXT</p>
-          <h2>Have a project, partnership<br />or role in mind?</h2>
-          <p>We&rsquo;re always open to conversations with organizations and individuals who want to build meaningful, real-world solutions.</p>
-          <div className="btn-row">
-            <a className="primary" href="mailto:hello@kottackal.com">Contact us <ArrowIcon /></a>
-            <button className="secondary" onClick={() => goTo('products')}>View our products</button>
-          </div>
+          <p className="eyebrow">WORK WITH US</p>
+          <h2>Have a project, partnership or role in mind?</h2>
         </Reveal>
-        <div className="globe-atmosphere" aria-hidden="true" />
-        <div className="globe" style={{ backgroundImage: `url(${earthImage})` }} aria-hidden="true" />
-        <div className="contact-tag">LOCAL ROOTS.<br />GLOBAL PROBLEMS.<br />REAL SOLUTIONS.</div>
+        <div className="contact-side">
+          <p>Utilities, hospitals, banks and research partners: tell us what has to go right, and we will show you how we would check it.</p>
+          <a className="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <div className="btn-row">
+            <a className="primary" href={`mailto:${CONTACT_EMAIL}`}>Email the team <ArrowIcon /></a>
+          </div>
+        </div>
       </section>
     </>
   )

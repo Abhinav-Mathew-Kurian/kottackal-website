@@ -21,27 +21,29 @@ export default function App() {
   const location = useLocation()
 
   return (
-    <main>
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <ScrollToTop />
       <Header />
-      <AnimatePresence mode="wait">
-        <motion.div
+      <AnimatePresence initial={false} mode="wait">
+        <motion.main
+          id="main"
           key={location.pathname}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
+          initial={{ opacity: 0, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, filter: 'blur(0px)', transition: { duration: 0.32, ease: [0.23, 1, 0.32, 1] } }}
+          exit={{ opacity: 0, filter: 'blur(4px)', transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
         >
           <Routes location={location}>
             <Route path="/" element={<Home />} />
+            <Route path="/index.html" element={<Home />} />
             <Route path="/products/:slug" element={<ProductDetail />} />
             <Route path="/about" element={<About />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
           </Routes>
-        </motion.div>
+        </motion.main>
       </AnimatePresence>
       <Footer />
-    </main>
+    </>
   )
 }

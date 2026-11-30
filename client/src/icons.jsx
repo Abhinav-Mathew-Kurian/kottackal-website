@@ -51,3 +51,7 @@ export const PlayIcon = (p) => (
 export const CalendarIcon = (p) => (
   <svg {...base} {...p}><rect x="3.5" y="5" width="17" height="16" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
 )
+
+export const PauseIcon = (p) => (
+  <svg {...base} fill="currentColor" stroke="none" {...p}><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></svg>
+)

@@ -1,50 +1,45 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { NAV } from '../data.js'
-import { PinIcon, MailIcon, PhoneIcon, LinkedInIcon, XIcon, YouTubeIcon } from '../icons.jsx'
+import { Link } from 'react-router-dom'
+import { NAV, PRODUCTS, CREDITS, CREDITS_FULL, CONTACT_EMAIL } from '../data.js'
+import { PinIcon, MailIcon } from '../icons.jsx'
+import { useGoToSection } from './Header.jsx'
 
 export default function Footer() {
-  const location = useLocation()
-  const navigate = useNavigate()
-
-  const goToSection = (id) => {
-    if (location.pathname === '/') {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-    } else {
-      navigate('/', { state: { scrollTo: id } })
-    }
-  }
+  const goToSection = useGoToSection()
 
   return (
     <footer>
-      <div className="foot-brand">
-        <div className="logo static">
-          <span className="mark">K</span>
-          <span className="wordmark">Kottackal<small>BUSINESS SOLUTIONS</small></span>
+      <div className="foot-top">
+        <div className="foot-brand">
+          <div className="logo static">
+            <span className="mark">K</span>
+            <span className="wordmark">Kottackal<small>BUSINESS SOLUTIONS</small></span>
+          </div>
+          <span><PinIcon /> Thiruvananthapuram, Kerala, India</span>
+          <a href={`mailto:${CONTACT_EMAIL}`}><MailIcon /> {CONTACT_EMAIL}</a>
         </div>
-        <span><PinIcon /> Thiruvananthapuram, Kerala, India</span>
-        <span><MailIcon /> hello@kottackal.com</span>
-        <span><PhoneIcon /> +91 98765 43210</span>
+
+        <nav className="foot-nav" aria-label="Footer">
+          {NAV.map((item) =>
+            item.type === 'route' ? (
+              <Link key={item.label} to={item.path}>{item.label}</Link>
+            ) : (
+              <button key={item.label} onClick={() => goToSection(item.id)}>{item.label}</button>
+            )
+          )}
+        </nav>
+
+        <ul className="foot-products">
+          {PRODUCTS.map((p) => (
+            <li key={p.slug}><Link to={`/products/${p.slug}`} style={{ '--c': p.color }}>{p.name}</Link></li>
+          ))}
+        </ul>
       </div>
 
-      <nav className="foot-nav">
-        {NAV.map((item) =>
-          item.type === 'route' ? (
-            <Link key={item.label} to={item.path}>{item.label}</Link>
-          ) : (
-            <button key={item.label} onClick={() => goToSection(item.id)}>{item.label}</button>
-          )
-        )}
-      </nav>
-
-      <div className="social">
-        <a href="#" aria-label="LinkedIn"><LinkedInIcon /></a>
-        <a href="#" aria-label="X"><XIcon /></a>
-        <a href="#" aria-label="YouTube"><YouTubeIcon /></a>
-      </div>
+      <div className="foot-word" aria-hidden="true">KOTTACKAL</div>
 
       <div className="foot-bottom">
         <span>© 2026 Kottackal Business Solutions. All rights reserved.</span>
-        <span>Applied Technology for a More Trusted Tomorrow.</span>
+        <span className="foot-credits" title={CREDITS_FULL}>{CREDITS}</span>
       </div>
     </footer>
   )
