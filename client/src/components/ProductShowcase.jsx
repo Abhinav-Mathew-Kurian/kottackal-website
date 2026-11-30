@@ -31,8 +31,11 @@ export default function ProductShowcase({ active, setActive }) {
             onMouseEnter={() => intent(i)}
             onClick={() => setActive(i)}
           >
-            <div className="vault-media">
-              <img {...img(p.pageImage ?? p.image, '(max-width: 900px) 100vw, 70vw')} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+            {/* two layers of the same photograph: monochrome beneath, colour above. Only the
+                colour layer's opacity and the wrapper's scale animate, both composited. */}
+            <div className="vault-media" aria-hidden="true">
+              <img className="vault-mono" {...img(p.pageImage ?? p.image, '(max-width: 900px) 100vw, 66vw')} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+              <img className="vault-color" {...img(p.pageImage ?? p.image, '(max-width: 900px) 100vw, 66vw')} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
             </div>
             <div className="vault-scrim" aria-hidden="true" />
             <span className="vault-beam" aria-hidden="true" />

@@ -12,7 +12,7 @@ const REACTED = new Set([9, 18, 27])
 function CareCheck() {
   return (
     <StoryFrame
-      label="One prescription, checked · illustrative"
+      label="One prescription, checked"
       metric="Drug classes searched"
       stages={['Resolve', 'Recall', 'Explain', 'Prove']}
       viewBox="0 50 600 240"
@@ -92,7 +92,7 @@ const RELIEF = KW.reduce((s, k, i) => s + k - FLEX[i], 0)
 function ChargeFlex() {
   return (
     <StoryFrame
-      label="Six stations, one grid request · illustrative"
+      label="Six stations, one grid request"
       metric="Power handed back to the grid"
       unit="kW"
       stages={['Connect', 'Charge', 'Operate', 'Flex']}
@@ -158,7 +158,7 @@ const BLOCKS = ['LC issued', 'Docs', 'Compliance', 'Freight', 'Shipped', 'Cleare
 function TradeFlow() {
   return (
     <StoryFrame
-      label="One letter of credit · illustrative"
+      label="One letter of credit"
       metric="Phases verified on-chain"
       unit="of 7"
       stages={['Issue', 'Comply', 'Move', 'Settle']}

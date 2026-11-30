@@ -1,13 +1,29 @@
-import { useEffect } from 'react'
+import { useEffect, lazy, Suspense } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
-import ProductDetail from './pages/ProductDetail.jsx'
-import About from './pages/About.jsx'
-import Blog from './pages/Blog.jsx'
-import BlogPost from './pages/BlogPost.jsx'
+
+// Home ships in the first bundle; the other pages load on demand and are prefetched once the
+// browser is idle, so the first visit is light and moving between pages is still instant.
+const loadProduct = () => import('./pages/ProductDetail.jsx')
+const loadAbout = () => import('./pages/About.jsx')
+const loadBlog = () => import('./pages/Blog.jsx')
+const loadPost = () => import('./pages/BlogPost.jsx')
+const ProductDetail = lazy(loadProduct)
+const About = lazy(loadAbout)
+const Blog = lazy(loadBlog)
+const BlogPost = lazy(loadPost)
+
+function usePrefetchPages() {
+  useEffect(() => {
+    const run = () => { loadProduct(); loadAbout(); loadBlog(); loadPost() }
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500))
+    const id = idle(run, { timeout: 4000 })
+    return () => (window.cancelIdleCallback || clearTimeout)(id)
+  }, [])
+}
 
 function ScrollToTop() {
   const location = useLocation()
@@ -19,6 +35,7 @@ function ScrollToTop() {
 
 export default function App() {
   const location = useLocation()
+  usePrefetchPages()
 
   return (
     <>
@@ -29,10 +46,11 @@ export default function App() {
         <motion.main
           id="main"
           key={location.pathname}
-          initial={{ opacity: 0, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, filter: 'blur(0px)', transition: { duration: 0.32, ease: [0.23, 1, 0.32, 1] } }}
-          exit={{ opacity: 0, filter: 'blur(4px)', transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.23, 1, 0.32, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } }}
         >
+          <Suspense fallback={<div className="route-wait" />}>
           <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/index.html" element={<Home />} />
@@ -41,6 +59,7 @@ export default function App() {
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
           </Routes>
+          </Suspense>
         </motion.main>
       </AnimatePresence>
       <Footer />

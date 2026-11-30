@@ -1,119 +1,107 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TECH } from '../techDeep.js'
+import { Decode } from './Instrument.jsx'
 
-/* The technical deep dive on a product page: a sticky chapter index, chapters that each pair
-   plain prose with a real artefact (a formula, a message, a table, a measured timeline),
-   then the measured results and an honest proven / still-ahead split. */
-
-function Artefact({ art }) {
-  if (art.kind === 'math' || art.kind === 'code') {
-    return <pre className={`deep-pre ${art.kind}`} tabIndex={0}><code>{art.text}</code></pre>
-  }
-  if (art.kind === 'table') {
-    return (
-      <div className="deep-table-wrap" tabIndex={0}>
-        <table className="deep-table">
-          <thead><tr>{art.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-          <tbody>{art.rows.map((r) => <tr key={r[0]}>{r.map((c, i) => i === 0 ? <th key={i} scope="row">{c}</th> : <td key={i}>{c}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
-    )
-  }
-  if (art.kind === 'timeline' || art.kind === 'flow') {
-    return (
-      <ol className={`deep-steps ${art.kind}`}>
-        {art.rows.map(([k, v]) => (
-          <li key={k + v}><b>{k}</b><span>{v}</span></li>
-        ))}
-      </ol>
-    )
-  }
-  return null
-}
-
+/*
+  The product explorer: chapter tabs, and for the chosen chapter one line plus four steps the
+  visitor moves through. A red rail fills to the active step and its description slides in.
+  Click, hover, tap or arrow keys move it; it never advances on its own. A strip of proof
+  figures closes the section and decodes once it comes into view.
+*/
 export default function TechDeepDive({ product }) {
   const tech = TECH[product.slug]
-  const [active, setActive] = useState(tech?.chapters[0]?.id)
+  const [ch, setCh] = useState(0)
+  const [step, setStep] = useState(0)
+  const [seen, setSeen] = useState(false)
+  const tabs = useRef([])
+  const proofRef = useRef(null)
 
+  useEffect(() => { setCh(0); setStep(0) }, [product.slug])
   useEffect(() => {
-    if (!tech) return undefined
-    const els = tech.chapters.map((c) => document.getElementById(`deep-${c.id}`)).filter(Boolean)
-    const io = new IntersectionObserver((entries) => {
-      const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-      if (seen[0]) setActive(seen[0].target.id.slice(5))
-    }, { rootMargin: '-30% 0px -60% 0px' })
-    els.forEach((el) => io.observe(el))
+    const el = proofRef.current
+    if (!el) return undefined
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: 0.4 })
+    io.observe(el)
     return () => io.disconnect()
-  }, [tech])
+  }, [product.slug])
 
   if (!tech) return null
+  const c = tech.chapters[ch]
+  const pick = (i) => { setCh(i); setStep(0) }
+  const onTabKey = (e) => {
+    const n = tech.chapters.length
+    const to = e.key === 'ArrowRight' ? (ch + 1) % n : e.key === 'ArrowLeft' ? (ch - 1 + n) % n : null
+    if (to === null) return
+    e.preventDefault(); pick(to); tabs.current[to]?.focus()
+  }
+  const onStepKey = (e) => {
+    const n = c.steps.length
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setStep((s) => (s + 1) % n) }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setStep((s) => (s - 1 + n) % n) }
+  }
 
   return (
-    <section className="deep" id="deep-dive" aria-labelledby="deep-h">
-      <div className="sec-head">
-        <p className="eyebrow">TECHNICAL DEEP DIVE</p>
-        <h2 id="deep-h">Inside {product.name}.</h2>
-        <p>{tech.lede}</p>
+    <section className="xp" id="deep-dive" aria-labelledby="xp-h">
+      <div className="xp-head">
+        <p className="eyebrow">INSIDE {product.name.toUpperCase()}</p>
+        <h2 id="xp-h">{tech.lede}</h2>
       </div>
 
-      <div className="deep-grid">
-        <nav className="deep-index" aria-label={`${product.name} chapters`}>
-          <ol>
-            {tech.chapters.map((c) => (
-              <li key={c.id}>
-                <a href={`#deep-${c.id}`} aria-current={active === c.id ? 'true' : undefined}>{c.title}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        <div className="deep-chapters">
-          {tech.chapters.map((c) => (
-            <article key={c.id} id={`deep-${c.id}`} className="deep-ch">
-              <p className="stack-spec">{c.spec}</p>
-              <h3>{c.title}</h3>
-              {c.body.map((para, i) => <p key={i}>{para}</p>)}
-              <figure className="deep-art">
-                <figcaption>{c.art.label}</figcaption>
-                <Artefact art={c.art} />
-              </figure>
-            </article>
-          ))}
-        </div>
+      <div className="xp-tabs" role="tablist" aria-label={`${product.name} explorer`} onKeyDown={onTabKey}>
+        {tech.chapters.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => { tabs.current[i] = el }}
+            role="tab"
+            id={`xp-tab-${t.id}`}
+            aria-selected={i === ch}
+            aria-controls="xp-panel"
+            tabIndex={i === ch ? 0 : -1}
+            className="xp-tab"
+            onClick={() => pick(i)}
+          >
+            <span className="xp-tab-n">{String(i + 1).padStart(2, '0')}</span>
+            <span className="xp-tab-t">{t.title}</span>
+          </button>
+        ))}
       </div>
 
-      {tech.bench && (
-        <div className="deep-bench">
-          <h3>{tech.bench.title}</h3>
-          <p className="deep-note">{tech.bench.note}</p>
-          {tech.bench.tables.map((t) => (
-            <figure key={t.caption} className="deep-art">
-              <figcaption>{t.caption}</figcaption>
-              <Artefact art={{ kind: 'table', head: t.head, rows: t.rows }} />
-            </figure>
-          ))}
-          {tech.bench.checks && (
-            <dl className="deep-checks">
-              {tech.bench.checks.map(([v, l]) => (
-                <div key={l}><dt>{v}</dt><dd>{l}</dd></div>
-              ))}
-            </dl>
-          )}
+      <div className="xp-panel" id="xp-panel" role="tabpanel" aria-labelledby={`xp-tab-${c.id}`} key={c.id}>
+        <div className="xp-copy">
+          <h3>{c.title}</h3>
+          <p>{c.line}</p>
+          <p className="xp-hint" aria-hidden="true">Select a step</p>
         </div>
-      )}
 
-      {tech.limits && (
-        <div className="deep-limits">
-          <div>
-            <h3>What is proven</h3>
-            <ul>{tech.limits.proven.map((x) => <li key={x}>{x}</li>)}</ul>
+        <ol className="xp-steps" style={{ '--n': c.steps.length, '--a': step }} onKeyDown={onStepKey}>
+          <span className="xp-rail" aria-hidden="true"><i /></span>
+          {c.steps.map(([k, v], i) => (
+            <li key={k} data-on={i === step} data-done={i < step}>
+              <button
+                type="button"
+                className="xp-step"
+                aria-expanded={i === step}
+                onClick={() => setStep(i)}
+                onMouseEnter={() => setStep(i)}
+                onFocus={() => setStep(i)}
+              >
+                <span className="xp-dot" aria-hidden="true" />
+                <span className="xp-k">{k}</span>
+              </button>
+              <div className="xp-v"><p>{v}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <dl className="xp-proof" ref={proofRef}>
+        {tech.proof.map(([v, l]) => (
+          <div key={l}>
+            <dt><Decode text={v} play={seen} duration={800} /></dt>
+            <dd>{l}</dd>
           </div>
-          <div>
-            <h3>What is still ahead</h3>
-            <ul>{tech.limits.next.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-        </div>
-      )}
+        ))}
+      </dl>
     </section>
   )
 }

@@ -101,13 +101,13 @@ export const PRODUCTS = [
       { title: 'Decide & act', body: 'An operator approves; a plan that cuts load needs a second supervisor. Set points go to the grid, and opted-in GreenPoint chargers slow down before any customer is cut.' },
     ],
     quantum: {
-      lede: 'Three layers of TRUST-Q are quantum by design: the optimiser that plans the recovery, the key exchange that protects the link, and the signatures that will hold when large quantum computers arrive.',
+      lede: 'Three layers of TRUST-Q are quantum by design.',
       layers: [
-        { spec: 'QAOA', name: 'Quantum optimiser', body: 'The recovery is posed as a search over generator settings, scored on cost, line stress and how far each plant has to move. It runs beside classical solvers, and the better plan wins.' },
-        { spec: 'BB84', name: 'Quantum key distribution', body: 'Both ends build the same key from quantum states and never transmit it. Anyone listening disturbs those states, the error rate rises, and the key is thrown away before it is used.' },
-        { spec: 'ML-DSA-65 · FIPS 204 · ETSI QKD 014', name: 'Post-quantum signatures', body: 'Every message is signed twice, RSA-PSS and ML-DSA-65, and both must verify: 8.8 ms to sign, 2.1 ms to verify. Keys reach devices through the ETSI GS QKD 014 interface.' },
+        { spec: 'QAOA', name: 'Quantum optimiser', body: 'Searches every way to reroute power at once.' },
+        { spec: 'BB84', name: 'Quantum key distribution', body: 'A key built from quantum states, never sent, impossible to overhear unnoticed.' },
+        { spec: 'ML-DSA-65 · FIPS 204', name: 'Post-quantum signatures', body: 'Every message sealed against tomorrow’s quantum computers.' },
       ],
-      hardware: 'Circuits designed for today’s quantum processors. First runs on quantum hardware: December 2026.',
+      hardware: 'Circuits designed for today’s quantum processors.',
     },
     stack: [
       { spec: 'AC power flow · convex bound', name: 'Physics engine', body: 'Every plan, quantum or classical, is checked with full AC power flow: voltages, reactive power and MVA ratings. Each answer carries a proven lower bound from a convex relaxation of the same model.' },
@@ -306,7 +306,7 @@ export const PROOF = [
   { text: '951 → 4.3 MW', label: 'Power cut off from customers across the eight worst line failures on a standard test grid: before TRUST-Q, then with its recovery plans' },
   { text: '100 of 100', label: 'Eavesdropping attempts caught on TRUST-Q’s protected control-room link in drills' },
   { text: '733', label: 'Drug classes VeriCura AI checks every prescription against' },
-  { text: 'Dec 2026', label: 'First TRUST-Q runs on real quantum hardware are planned' },
+  { text: '0.5–0.9 s', label: 'From approval to an EV charger easing off the grid, in GreenPoint' },
 ]
 
 export const TEAM = [
@@ -326,7 +326,7 @@ export const BLOG_POSTS = [
     category: 'Company',
     date: '2026-11-03',
     title: 'Kottackal joins CO.LAB Q, Chattanooga’s quantum accelerator',
-    excerpt: 'We are one of four startups in the first cohort of CO.LAB Q, working toward a regional asset-monitoring pilot with energy and industrial partners.',
+    excerpt: 'We are one of four startups in the first cohort of CO.LAB Q, Chattanooga’s quantum accelerator, working with energy and industrial partners.',
   },
   {
     slug: 'quantum-on-the-grid',

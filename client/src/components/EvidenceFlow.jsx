@@ -29,6 +29,17 @@ export default function EvidenceFlow({ active = 0, onSelect }) {
     const lanes = refs.current
     const offsets = [0, 0.37, 0.71, 0.18]
 
+    // Write a value only when it changes: most attributes hold still for most frames, and an
+    // unchanged write still costs a style pass. Positions are rounded to whole pixels.
+    const last = new WeakMap()
+    const set = (el, k, v) => {
+      let m = last.get(el)
+      if (!m) { m = {}; last.set(el, m) }
+      if (m[k] === v) return
+      m[k] = v
+      if (k === 'opacity-style') el.style.opacity = v
+      else el.setAttribute(k, v)
+    }
     const paint = (t) => {
       const cur = activeRef.current
       lanes.forEach((l, i) => {
@@ -41,25 +52,26 @@ export default function EvidenceFlow({ active = 0, onSelect }) {
         else if (u < 0.62) { x = GATE_L - 10; packetOpacity = 0 }
         else { x = GATE_R + 4 + (X1 - 14 - GATE_R - 4) * ease((u - 0.62) / 0.34); packetColor = on ? RED : '#8f8b7f' }
         if (u > 0.96) packetOpacity = 0
-        l.packet.setAttribute('x', x.toFixed(1))
-        l.packet.setAttribute('fill', packetColor)
-        l.packet.setAttribute('opacity', packetOpacity)
+        if (packetOpacity) set(l.packet, 'x', String(Math.round(x)))
+        set(l.packet, 'fill', packetColor)
+        set(l.packet, 'opacity', String(packetOpacity))
         // the three checks light in turn while the input is inside the gate
         l.checks.forEach((c, k) => {
           const lit = u > 0.43 + k * 0.055 && u < 0.985
-          c.setAttribute('fill', lit ? (on ? RED : '#8f8b7f') : 'transparent')
-          c.setAttribute('stroke', lit ? (on ? RED : '#8f8b7f') : FAINT)
+          set(c, 'fill', lit ? (on ? RED : '#8f8b7f') : 'transparent')
+          set(c, 'stroke', lit ? (on ? RED : '#8f8b7f') : FAINT)
         })
         // trail: the line fills behind the packet once it has been verified
         const trail = u >= 0.62 && u < 0.985 ? Math.max(0, x - GATE_R) : 0
-        l.trail.setAttribute('width', trail.toFixed(1))
-        l.trail.setAttribute('fill', on ? RED : GREY)
+        set(l.trail, 'width', String(Math.round(trail)))
+        set(l.trail, 'fill', on ? RED : GREY)
         // the verified mark answers when the packet arrives
         const arrived = u > 0.9 && u < 0.995
-        l.done.setAttribute('stroke', arrived ? (on ? RED : '#8f8b7f') : FAINT)
-        l.doneTick.setAttribute('stroke', arrived ? (on ? RED : '#8f8b7f') : FAINT)
-        l.ring.style.opacity = arrived && on ? String(1 - (u - 0.9) / 0.095) : '0'
-        l.ring.setAttribute('r', arrived && on ? String(9 + 10 * ((u - 0.9) / 0.095)) : '9')
+        set(l.done, 'stroke', arrived ? (on ? RED : '#8f8b7f') : FAINT)
+        set(l.doneTick, 'stroke', arrived ? (on ? RED : '#8f8b7f') : FAINT)
+        const ring = arrived && on ? (u - 0.9) / 0.095 : -1
+        set(l.ring, 'opacity-style', ring < 0 ? '0' : (1 - ring).toFixed(2))
+        set(l.ring, 'r', ring < 0 ? '9' : (9 + 10 * ring).toFixed(1))
       })
     }
 

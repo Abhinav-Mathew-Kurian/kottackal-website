@@ -12,10 +12,23 @@ const cspMeta = () => ({
   transformIndexHtml: (html) => html.replace('<head>', `<head>\n  <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
 })
 
+// Preload the main text font so headings never render in the fallback face first.
+const fontPreload = () => ({
+  name: 'font-preload',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, ctx) => {
+      const f = Object.keys(ctx.bundle || {}).find((k) => /source-sans-3-latin-[\w-]+\.woff2$/.test(k) && !k.includes('latin-ext'))
+      return f ? html.replace('</title>', `</title>\n  <link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin />`) : html
+    },
+  },
+})
+
 // Production builds ship no source maps, no comments and no console/debugger calls,
 // so the deployed bundle exposes as little of the source as possible.
 export default defineConfig({
-  plugins: [react(), cspMeta()],
+  plugins: [react(), cspMeta(), fontPreload()],
   server: { port: 5173 },
   build: { sourcemap: false, target: 'es2020' },
   esbuild: { legalComments: 'none', drop: ['console', 'debugger'] },

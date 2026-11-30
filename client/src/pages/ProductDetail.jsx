@@ -109,15 +109,6 @@ export default function ProductDetail() {
           ))}
         </Stagger>
 
-        <dl className="product-facts">
-          {product.facts.map(([v, l]) => (
-            <div key={v}>
-              <dt>{v}</dt>
-              <dd>{l}</dd>
-            </div>
-          ))}
-        </dl>
-
         {product.quantum && (
           <section className="q-core" id="engineering" aria-labelledby="q-core-h">
             <div className="sec-head">
@@ -140,25 +131,6 @@ export default function ProductDetail() {
               </ol>
             </div>
             <p className="q-hardware"><span className="q-live" aria-hidden="true" />{product.quantum.hardware}</p>
-          </section>
-        )}
-
-        {product.stack && (
-          <section className="stack-sec" id={product.quantum ? undefined : 'engineering'} aria-labelledby="stack-h">
-            <div className="sec-head">
-              <p className="eyebrow">UNDER THE HOOD</p>
-              <h2 id="stack-h">The engineering inside {product.name}.</h2>
-            </div>
-            <div className="stack-grid">
-              {product.stack.map((m) => (
-                <article key={m.name} className="stack-card inst" onPointerMove={spotlight}>
-                  <InstrumentChrome />
-                  <p className="stack-spec"><Decode text={m.spec} hover /></p>
-                  <h3>{m.name}</h3>
-                  <p>{m.body}</p>
-                </article>
-              ))}
-            </div>
           </section>
         )}
 

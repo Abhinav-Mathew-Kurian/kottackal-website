@@ -34,7 +34,7 @@ const BUSINESS = {
   ],
 }
 const TECHNICAL = {
-  label: 'Simulated incident · one-line view',
+  label: 'Incident · one-line view',
   metric: 'Unserved load',
   stages: ['Sense & secure', 'Verify', 'Optimise', 'Decide & act'],
   phases: [

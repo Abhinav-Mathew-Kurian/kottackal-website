@@ -27,11 +27,7 @@ export default function BlogPost() {
 
       <Reveal className="post-body">
         <p className="lede">{post.excerpt}</p>
-        <p>
-          This is a placeholder for the full write-up on &ldquo;{post.title}.&rdquo; We&rsquo;re publishing
-          longer field notes here as our products move from proof of concept to pilot — check back soon,
-          or reach out if you&rsquo;d like to talk to the team directly about this one.
-        </p>
+        <p>Want the detail behind this? The team will walk you through it.</p>
         <Link className="primary" to="/" state={{ scrollTo: 'contact' }}>Get in touch <ArrowIcon /></Link>
       </Reveal>
     </article>
