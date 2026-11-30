@@ -12,6 +12,16 @@ import hbkuLogo from './assets/partners/hbku.svg'
 import napierLogo from './assets/partners/napier.png'
 import edinburghLogo from './assets/partners/edinburgh.svg'
 import heroSm from './assets/hero-campus-sm.webp'
+import pressTqi from './assets/press/quantum-insider.webp'
+import pressTqiSm from './assets/press/quantum-insider-sm.webp'
+import pressQcr from './assets/press/quantum-computing-report.webp'
+import pressQcrSm from './assets/press/quantum-computing-report-sm.webp'
+import pressTfp from './assets/press/times-free-press.webp'
+import pressTfpSm from './assets/press/times-free-press-sm.webp'
+import pressTekno from './assets/press/teknovation.webp'
+import pressTeknoSm from './assets/press/teknovation-sm.webp'
+import pressIjr from './assets/press/ijr.webp'
+import pressIjrSm from './assets/press/ijr-sm.webp'
 import healthcareSm from './assets/healthcare-network-sm.webp'
 import tradeSm from './assets/trade-containers-sm.webp'
 import energySm from './assets/energy-ev-charging-sm.webp'
@@ -28,6 +38,11 @@ import earthSm from './assets/earth-night-sm.webp'
 
 /* phone-size variants and natural sizes, so every <img> ships a srcset and its dimensions */
 const VARIANTS = new Map([
+  [pressTqi, { sm: pressTqiSm, smW: 640, w: 1280, h: 860 }],
+  [pressQcr, { sm: pressQcrSm, smW: 640, w: 1280, h: 860 }],
+  [pressTfp, { sm: pressTfpSm, smW: 640, w: 1280, h: 560 }],
+  [pressTekno, { sm: pressTeknoSm, smW: 640, w: 1280, h: 780 }],
+  [pressIjr, { sm: pressIjrSm, smW: 640, w: 1130, h: 860 }],
   [heroImage, { sm: heroSm, w: 1672, h: 941 }],
   [healthcareImage, { sm: healthcareSm, w: 1800, h: 949 }],
   [tradeImage, { sm: tradeSm, w: 1800, h: 1200 }],
@@ -318,7 +333,86 @@ export const TEAM = [
   { role: 'Lead, Trade Finance', blurb: 'Drives TradeTrip: blockchain rails and trade-lifecycle automation.' },
 ]
 
+/* Blog: press coverage (with a screenshot of each article and a link to it) and field notes.
+   Facts only, attributed to their source; nothing internal, nothing unfinished. */
+const CEO_QUOTE = { text: 'Quantum companies don’t fail for lack of science. They stall in the gap between a breakthrough and a paying customer.', by: 'Tasia Malakasis, CEO of CO.LAB, quoted in Teknovation' }
+
 export const BLOG_POSTS = [
+  {
+    slug: 'quantum-insider-colab-q',
+    theme: 'press', press: true,
+    image: pressTqi,
+    category: 'Press',
+    date: '2026-11-02',
+    title: 'The Quantum Insider: Kottackal among four startups in Chattanooga’s quantum program',
+    excerpt: 'The Quantum Insider reported Kottackal’s selection for the inaugural CO.LAB Q cohort, describing it as a sensing company.',
+    source: { name: 'The Quantum Insider', url: 'https://thequantuminsider.com/2026/11/02/chattanooga-accelerator-selects-four-quantum-startups-for-commercialization-program/', author: 'Matt Swayne' },
+    pull: 'Kottackal combines quantum and conventional sensors with secure networking, software that brings together data from multiple sources, and artificial intelligence.',
+    body: [
+      'The Quantum Insider, the quantum-industry news publication, reported on 2 November 2026 that Chattanooga’s CO.LAB Q had selected its first four companies.',
+      'Kottackal is named alongside Ridge Quantum, Superquantum and Esoteriq in the inaugural cohort of the 12-month commercialization program, run by The Company Lab (CO.LAB).',
+    ],
+  },
+  {
+    slug: 'quantum-computing-report-colab-q',
+    theme: 'press', press: true,
+    image: pressQcr,
+    category: 'Press',
+    date: '2026-11-07',
+    title: 'Quantum Computing Report names Kottackal Business Solutions in CO.LAB Q’s first cohort',
+    excerpt: 'Quantum Computing Report covered the launch of CO.LAB Q, a 12-month studio built to take quantum technology from proof to enterprise deployment.',
+    source: { name: 'Quantum Computing Report', url: 'https://quantumcomputingreport.com/co-lab-selects-four-startups-for-inaugural-co-lab-q-commercialization-studio-in-chattanooga/' },
+    pull: 'The four selected companies—RidgeQuantum, Superquantum, esoteriq, and Kottackal Business Solutions—will follow structured commercialization roadmaps, connecting directly with regional quantum testbeds, technical partners, and prospective customers.',
+    body: [
+      'Quantum Computing Report, the industry-analysis publication from GQI, described CO.LAB Q as a 12-month quantum commercialization studio designed to bridge the gap between technical proof-of-concept and enterprise deployment.',
+      'The program draws on Chattanooga’s quantum infrastructure, including the EPB Quantum Center’s IonQ Forte Enterprise trapped-ion system and the city’s quantum communications network.',
+    ],
+  },
+  {
+    slug: 'times-free-press-colab-q',
+    theme: 'press', press: true,
+    image: pressTfp,
+    category: 'Press',
+    date: '2026-11-02',
+    title: 'Chattanooga Times Free Press: CO.LAB taps four startups to bring quantum tech to market',
+    excerpt: 'Chattanooga’s daily newspaper listed Kottackal among the four companies in the first CO.LAB Q cohort.',
+    source: { name: 'Chattanooga Times Free Press', url: 'https://www.timesfreepress.com/news/2026/nov/02/co-lab-taps-4-startups-for-local-project-to-bring-quantum-tech-to-market/' },
+    pull: 'Kottackal is developing a system that combines quantum and conventional sensors, secure networking, and AI to monitor equipment or infrastructure.',
+    body: [
+      'The Chattanooga Times Free Press reported that four companies were selected for the first cohort of CO.LAB Q, a yearlong program bringing quantum teams to Chattanooga to develop commercial uses for the technology.',
+      'Kottackal is one of the four, working on infrastructure monitoring that brings quantum and conventional sensing together with secure networking and AI.',
+    ],
+  },
+  {
+    slug: 'teknovation-colab-q',
+    theme: 'press', press: true,
+    image: pressTekno,
+    category: 'Press',
+    date: '2026-11-01',
+    title: 'Teknovation: Chattanooga’s quantum commercialization studio kicks off with four teams',
+    excerpt: 'Teknovation, which covers technology and entrepreneurship in the US Southeast, profiled each company in the CO.LAB Q cohort, Kottackal included.',
+    source: { name: 'Teknovation.biz', url: 'https://www.teknovation.biz/chattanoogas-quantum-commercialization-studio-kicks-off-with-four-teams/', author: 'Katelyn Biefeldt' },
+    pull: 'Kottackal offers a secure sensing and intelligence platform that combines quantum and classical sensors, secure networking, data fusion and AI. It serves energy and battery operators, industrial infrastructure and defense.',
+    quote: CEO_QUOTE,
+    body: [
+      'Teknovation reported the announcement of CO.LAB Q’s first cohort on 1 November 2026, the first-of-its-kind quantum accelerator in Chattanooga.',
+      'Each team receives a commercialization readiness score covering business, leadership, product, market fit and technology, and follows an individual roadmap connecting its technology to quantum infrastructure, technical experts, customers and capital.',
+    ],
+  },
+  {
+    slug: 'ijr-colab-q',
+    theme: 'press', press: true,
+    image: pressIjr,
+    category: 'Press',
+    date: '2026-11-03',
+    title: 'IJR: Chattanooga selects four startups for its first quantum accelerator cohort',
+    excerpt: 'IJR News summarised the CO.LAB Q announcement from six sources, naming Kottackal among the four startups.',
+    source: { name: 'IJR News', url: 'https://ijr.com/discover/chattanooga-launches-quantum-startup-accelerator-with-four-teams-93b2d6f0' },
+    pull: 'Chattanooga’s CO.LAB has launched its first 12-month CO.LAB Q cohort, selecting Ridge Quantum, Superquantum, Esoteriq and Kottackal to help bring quantum technologies to market.',
+    body: [
+      'IJR News summarised the cohort announcement from six sources, reporting that the program connects its startups with technical resources, infrastructure, prospective customers and investors.',
+    ],
+  },
   {
     slug: 'joining-colab-q',
     theme: 'company',
@@ -326,7 +420,14 @@ export const BLOG_POSTS = [
     category: 'Company',
     date: '2026-11-03',
     title: 'Kottackal joins CO.LAB Q, Chattanooga’s quantum accelerator',
-    excerpt: 'We are one of four startups in the first cohort of CO.LAB Q, Chattanooga’s quantum accelerator, working with energy and industrial partners.',
+    excerpt: 'We are one of four startups in the inaugural cohort of CO.LAB Q, a 12-month quantum commercialization studio in Chattanooga, Tennessee.',
+    quote: CEO_QUOTE,
+    body: [
+      'Kottackal Business Solutions has been selected for the inaugural cohort of CO.LAB Q, the 12-month quantum commercialization studio run by The Company Lab (CO.LAB) in Chattanooga, Tennessee. We are one of four companies, alongside Ridge Quantum, Superquantum and Esoteriq.',
+      'CO.LAB Q connects its teams with Chattanooga’s quantum infrastructure, including the EPB Quantum Center’s IonQ Forte Enterprise system and the city’s quantum communications network, with technical experts, customers and capital. Its founding partners include EPB, Quantinuum, Davidson Technologies, the University of Tennessee at Chattanooga, Middle Tennessee Electric, Quantum Machines and Classiq, with research collaboration from Oak Ridge National Laboratory.',
+      'Our work in the program is secure sensing and intelligence for critical assets: quantum and classical sensors, secure networking, data fusion and AI, for energy and battery operators, industrial infrastructure and defense.',
+      'The selection was covered by The Quantum Insider, Quantum Computing Report, the Chattanooga Times Free Press, Teknovation and IJR News.',
+    ],
   },
   {
     slug: 'quantum-on-the-grid',
@@ -334,17 +435,27 @@ export const BLOG_POSTS = [
     image: gridSwitchyard,
     category: 'Grid',
     date: '2026-11-10',
-    title: 'Quantum optimisation on the grid: pairing physics with provable bounds',
-    excerpt: 'How TRUST-Q combines classical AC power-flow verification with quantum optimisation so control rooms get provable bounds without black-box guesses.',
+    title: 'Quantum optimisation on the grid, checked by full physics',
+    excerpt: 'How TRUST-Q pairs a quantum search with full AC power-flow checks, so control rooms get plans they can trust.',
+    body: [
+      'When a transmission line fails, every minute without a plan costs homes and businesses their power. TRUST-Q gives the control room a checked recovery plan about two seconds after the failure.',
+      'Quantum and classical solvers search side by side, and every plan from either is checked against full AC power flow before an operator sees it. Each answer also comes with a proven bound: the best any plan could achieve.',
+      'On a standard IEEE 39-bus test grid, TRUST-Q’s recovery plans cut the power lost by customers across the worst failures from 951 MW to 4.3 MW. A person approves every plan; cutting customers needs two.',
+    ],
   },
   {
     slug: 'zero-knowledge-clinical-ai',
     theme: 'healthcare',
-    image: clinicalHand,
+    image: stethoscope,
     category: 'Healthcare',
     date: '2026-08-14',
-    title: 'Why we built a zero-knowledge proof layer for clinical AI',
-    excerpt: 'Clinical trust cannot be an afterthought. Here is why VeriCura AI verifies every recommendation without ever exposing the underlying patient data.',
+    title: 'Why VeriCura AI proves its privacy instead of promising it',
+    excerpt: 'Clinical trust cannot be an afterthought. VeriCura AI checks every prescription and proves no patient identity left the system.',
+    body: [
+      'Before a drug is prescribed, VeriCura AI checks it against the patient’s allergies, conditions and current medicines across 733 drug classes and about 250,000 known drug interactions.',
+      'A known contraindication is flagged the first time it appears, even with no similar case on record, and every result says whether it comes from a confirmed rule or an elevated score.',
+      'Every record is de-identified before it is stored, and a zero-knowledge proof, verified on-chain, shows that no identity left the system. Privacy is proven, not promised.',
+    ],
   },
   {
     slug: 'chargers-as-a-grid-resource',
@@ -353,7 +464,12 @@ export const BLOG_POSTS = [
     category: 'Energy',
     date: '2026-10-08',
     title: 'Slow the chargers first: EVs as a grid resource',
-    excerpt: 'How GreenPoint and TRUST-Q turn opted-in EV chargers into the first rung of a relief ladder, before any customer loses power.',
+    excerpt: 'How GreenPoint and TRUST-Q let opted-in EV chargers ease off for a while, before any customer loses power.',
+    body: [
+      'GreenPoint is a charging platform built on OCPP 1.6, the open protocol most public chargers speak. Drivers find, reach and pay for a charge; operators run their stations live.',
+      'In a grid emergency, TRUST-Q can ask opted-in stations to slow down for a short time. Two people approve, and the charger accepts its new limit 0.5 to 0.9 seconds later.',
+      'Operators stay in control: only stations that opted in take part, and no charger is ever slowed below the minimum its operator sets.',
+    ],
   },
   {
     slug: 'inside-tradetrip',
@@ -361,8 +477,13 @@ export const BLOG_POSTS = [
     image: tradeImage,
     category: 'Trade Finance',
     date: '2026-07-02',
-    title: 'Inside TradeTrip: automating trade finance end to end',
-    excerpt: 'A look at how role-based dashboards and an autonomous agent pipeline collapse weeks of trade-finance paperwork into a single connected flow.',
+    title: 'Inside TradeTrip: one invoice, a whole letter-of-credit trade',
+    excerpt: 'How one uploaded invoice becomes a complete, signed and tamper-evident letter-of-credit trade.',
+    body: [
+      'TradeTrip starts with a single upload: an invoice as a PDF, a scan or a photo. The trade data is read and checked before anything touches the chain.',
+      'From there it runs 52 steps automatically: the order, the escrowed payment, the letter of credit, the packing lists, the bill of lading and the commercial invoice, across seven on-chain transactions, each signed by the right party.',
+      'Every document is fingerprinted on-chain, and buyer, seller, both banks, the shipping agency and the carrier each see the finished trade in their own dashboard.',
+    ],
   },
   {
     slug: 'building-in-regulated-industries',
@@ -371,9 +492,14 @@ export const BLOG_POSTS = [
     category: 'Engineering',
     date: '2026-02-04',
     title: 'Building technically serious products in regulated industries',
-    excerpt: 'Healthcare, trade finance, and energy do not forgive shortcuts. Some notes on how we approach product development in high-stakes domains.',
+    excerpt: 'Healthcare, trade finance and energy do not forgive shortcuts. How we build for fields where a wrong answer is expensive.',
+    body: [
+      'Kottackal builds for power grids, healthcare, energy and trade finance: fields where a wrong answer is expensive and every decision has to be explained.',
+      'Every product we ship shows how it reached its answer. TRUST-Q checks each plan against full grid physics, VeriCura AI proves its privacy, GreenPoint enforces every safeguard twice, and TradeTrip fingerprints every document on-chain.',
+      'And people stay in charge: in every product, the decisions that matter are approved by a person.',
+    ],
   },
-]
+].sort((a, b) => b.date.localeCompare(a.date))
 
 export const CREDITS = 'Photographs via Wikimedia Commons. Partner logos are trademarks of their owners.'
-export const CREDITS_FULL = 'Transmission tower and switchyard: Novoklimov (CC0, CC BY 4.0). Tablets in hand: Joekyabby1 (CC BY-SA 4.0). Stethoscope: Jacek Halicki (CC BY-SA 4.0). Electric car charging: Ivan Radic (CC BY 2.0). Port of Hamburg from the air: Andrzej Otrębski (CC BY-SA 4.0). All via Wikimedia Commons.'
+export const CREDITS_FULL = 'Transmission tower and switchyard: Novoklimov (CC0, CC BY 4.0). Tablets in hand: Joekyabby1 (CC BY-SA 4.0). Stethoscope: Jacek Halicki (CC BY-SA 4.0). Electric car charging: Ivan Radic (CC BY 2.0). Port of Hamburg from the air: Andrzej Otrębski (CC BY-SA 4.0). All via Wikimedia Commons. Article screenshots © their publishers, shown with links to the original coverage.'

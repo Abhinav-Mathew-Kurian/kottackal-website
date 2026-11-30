@@ -13,12 +13,12 @@ export default function BlogCard({ post }) {
         <img {...img(post.image, '(max-width: 900px) 100vw, 33vw')} alt="" loading="lazy" />
       </div>
       <div className="blog-card-body">
-        <p className="eyebrow"><Decode text={post.category} hover /></p>
+        <p className="eyebrow"><Decode text={post.press ? 'In the press' : post.category} hover /></p>
         <h3>{post.title}</h3>
         <p>{post.excerpt}</p>
         <div className="blog-meta">
           <span><CalendarIcon /> {fmt(post.date)}</span>
-          <span className="read-more">Read <ArrowIcon /></span>
+          <span className="read-more">{post.press ? post.source.name : 'Read'} <ArrowIcon /></span>
         </div>
       </div>
     </Link>
