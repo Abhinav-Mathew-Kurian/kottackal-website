@@ -1876,3 +1876,92 @@ dt{font-weight:600!important}
 @media (hover:hover) and (pointer:fine){.stage-card:hover .stage-img{transform:scale(1.03)}}
 .stage-card .stage-img{transition:transform .6s var(--ease-out)}
 .stage-copy .stage-tag{display:none}
+
+/* =====================================================================
+   Product vault (home): cinematic expanding panels.
+   ===================================================================== */
+.vault{--vault-ease:cubic-bezier(.77,0,.175,1);--vault-out:cubic-bezier(.16,1,.3,1);display:flex;gap:12px;height:clamp(580px,46vw,700px);margin-top:8px}
+.vault-panel{position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:6px;background:#0d0d0d;cursor:pointer;isolation:isolate;
+  transition:flex-grow 1.05s var(--vault-ease)}
+.vault-panel[data-open='true']{flex-grow:5.4;cursor:default}
+.vault-media{position:absolute;inset:0;z-index:-2}
+.vault-media img{width:100%;height:100%;object-fit:cover;transform:scale(1.16);filter:grayscale(1) brightness(.5) contrast(1.05);
+  transition:transform 2.6s var(--vault-out),filter 1.3s ease}
+.vault-panel[data-open='true'] .vault-media img{transform:scale(1);filter:grayscale(0) brightness(.9) saturate(.95) contrast(1.03)}
+.vault-panel.quantum[data-open='true'] .vault-media img{filter:grayscale(1) brightness(.85) contrast(1.15)}
+.vault-panel.quantum .vault-media img{object-position:50% 30%}
+.vault-panel.energy .vault-media img{object-position:62% 50%}
+.vault-panel.trade .vault-media img{object-position:45% 55%}
+@media (hover:hover) and (pointer:fine){
+  .vault-panel[data-open='false']:hover .vault-media img{filter:grayscale(.6) brightness(.68);transform:scale(1.12)}
+  .vault-panel[data-open='false']:hover .vault-spine-name{transform:translateY(-6px)}
+}
+.vault-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,.45) 64%,rgba(0,0,0,.82) 100%)}
+.vault-panel[data-open='true'] .vault-scrim{background:
+  linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.5) 38%,rgba(0,0,0,0) 72%),
+  linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
+/* the red line draws along the top as a panel opens */
+.vault-beam{position:absolute;left:0;right:0;top:0;height:3px;z-index:3;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.vault-panel[data-open='true'] .vault-beam{transform:scaleX(1);transition:transform 1.2s var(--vault-out) .3s}
+/* a band of light crosses the photograph once */
+.vault-sweep{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.16) 54%,transparent 70%);transform:translateX(-110%)}
+.vault-panel[data-open='true'] .vault-sweep{animation:vault-sweep 1.6s var(--vault-ease) .35s both}
+@keyframes vault-sweep{0%{opacity:1;transform:translateX(-110%)}80%{opacity:1}100%{opacity:0;transform:translateX(110%)}}
+/* closed: the spine */
+.vault-spine{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:24px 0 28px;color:#fff;
+  transition:opacity .45s ease .25s}
+.vault-panel[data-open='true'] .vault-spine{opacity:0;transition:opacity .2s ease}
+.vault-num{font:500 13px/1 'DM Mono','DM Mono Fallback',monospace;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+.vault-spine-text{display:flex;flex-direction:column;align-items:center;gap:14px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.vault-spine-tag{font:600 11px/1 var(--font);letter-spacing:.18em;text-transform:uppercase;color:#ff6b6b}
+.vault-spine-name{font-size:clamp(26px,2.2vw,34px);font-weight:300;letter-spacing:-.01em;line-height:1;white-space:nowrap;transition:transform .5s var(--vault-out)}
+.vault-hit{position:absolute;inset:0;z-index:4;background:none;border:0;cursor:pointer}
+.vault-hit:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+/* open: the body */
+.vault-body{position:absolute;left:clamp(28px,3.4vw,56px);bottom:clamp(28px,3.4vw,52px);width:min(560px,58%);z-index:3;color:#fff;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
+.vault-panel[data-open='true'] .vault-body{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s ease .3s,visibility 0s}
+.vault-tag{margin:0 0 16px;font:600 12px/1.2 var(--font);letter-spacing:.16em;text-transform:uppercase;color:#ff6b6b}
+.vault-name{display:flex;flex-wrap:wrap;margin:0;font-size:clamp(56px,6.4vw,108px);font-weight:300!important;letter-spacing:-.035em!important;line-height:1;color:#fff;
+  overflow:hidden;padding-bottom:.08em}
+.vault-ch{display:inline-block;transform:translateY(110%);opacity:0}
+.vault-panel[data-open='true'] .vault-ch{animation:vault-rise 1s var(--vault-out) both;animation-delay:calc(.42s + var(--k) * 38ms)}
+@keyframes vault-rise{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+.vault-line,.vault-fact,.vault-cta{opacity:0;transform:translateY(16px)}
+.vault-panel[data-open='true'] .vault-line{animation:vault-up .9s var(--vault-out) .78s both}
+.vault-panel[data-open='true'] .vault-fact{animation:vault-up .9s var(--vault-out) .92s both}
+.vault-panel[data-open='true'] .vault-cta{animation:vault-up .9s var(--vault-out) 1.06s both}
+@keyframes vault-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.vault-line{margin:22px 0 0;font-size:clamp(19px,1.6vw,24px);line-height:1.35;color:rgba(255,255,255,.95);max-width:24ch;text-wrap:balance}
+.vault-fact{display:flex;flex-direction:column;gap:8px;margin:30px 0 32px;padding-top:22px;border-top:1px solid rgba(255,255,255,.35);max-width:440px}
+.vault-fact b{font-size:clamp(44px,4.4vw,72px);font-weight:300;letter-spacing:-.03em;line-height:1;color:#ff4d4d;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vault-fact-label{font-size:15.5px;line-height:1.45;color:rgba(255,255,255,.85);max-width:34ch}
+.vault-cta{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:2px;background:#fff;color:#111;font-weight:600;font-size:15px;
+  transition:background-color .2s ease,color .2s ease}
+.vault-cta svg{width:14px;height:14px;transition:transform .3s var(--vault-out)}
+@media (hover:hover) and (pointer:fine){.vault-cta:hover{background:var(--red);color:#fff}.vault-cta:hover svg{transform:translateX(4px)}}
+.vault-cta:active{transform:scale(.98)}
+.vault-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* phone: every panel open, stacked */
+@media (max-width:900px){
+  .vault{flex-direction:column;height:auto;gap:16px}
+  .vault-panel,.vault-panel[data-open='true']{flex:none;height:clamp(440px,120vw,560px);cursor:auto}
+  .vault-panel .vault-media img{transform:none;filter:saturate(.95) brightness(.85)}
+  .vault-panel.quantum .vault-media img{filter:grayscale(1) brightness(.8)}
+  .vault-panel .vault-scrim{background:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.88) 100%)}
+  .vault-spine,.vault-hit,.vault-sweep{display:none}
+  .vault-beam{transform:scaleX(1)}
+  .vault-body,.vault-panel .vault-body{left:22px;right:22px;bottom:24px;width:auto;opacity:1;visibility:visible;pointer-events:auto}
+  .vault-ch,.vault-line,.vault-fact,.vault-cta{opacity:1;transform:none;animation:none!important}
+  .vault-name{font-size:clamp(44px,12vw,60px)}
+  .vault-fact{margin:20px 0 22px;padding-top:16px}
+  .vault-fact b{font-size:clamp(36px,10vw,48px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .vault-panel{transition-duration:.25s}
+  .vault-media img{transform:none!important;transition:filter .3s ease}
+  .vault-sweep{display:none}
+  .vault-ch,.vault-line,.vault-fact,.vault-cta{animation:none!important;opacity:1;transform:none}
+}
