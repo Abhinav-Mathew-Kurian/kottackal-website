@@ -2387,3 +2387,80 @@ footer.site-foot::after{content:'';position:absolute;z-index:-1;right:-12%;top:-
   .sf-top{justify-self:start;grid-row:1}
   .sf-credits{grid-row:auto}
 }
+
+/* =====================================================================
+   Contact form: light, bordered fields, topic chips, red only for focus
+   and errors. Lives in the right column of the home contact section.
+   ===================================================================== */
+.contact{align-items:start}
+.contact-lede{font-size:17px;line-height:1.6;color:var(--muted);margin:26px 0 0;max-width:44ch}
+.contact-direct{margin:28px 0 0;font-size:15px;color:var(--muted)}
+.contact-direct .contact-mail{display:inline;font-size:inherit;font-weight:500;margin-left:4px}
+
+.cf{display:grid;gap:22px;padding:34px;border:1px solid var(--line);border-radius:10px;background:#fbfaf7;position:relative}
+.cf::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:3px;border-radius:10px 10px 0 0;background:#e60000}
+.cf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.cf-field{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:0;border:0}
+.cf-field label,.cf-field legend{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#3b3d3c;padding:0;display:flex;align-items:center;gap:8px}
+.cf-opt{font-weight:500;letter-spacing:.04em;text-transform:none;color:#8a8c8b}
+.cf input,.cf textarea{width:100%;box-sizing:border-box;font:400 16px/1.45 var(--font);color:#141414;background:#fff;border:1px solid #d6d4cd;border-radius:6px;padding:12px 14px;
+  transition:border-color .2s ease,box-shadow .2s ease}
+.cf textarea{resize:vertical;min-height:132px}
+.cf input::placeholder,.cf textarea::placeholder{color:#9a9b98}
+.cf input:hover,.cf textarea:hover{border-color:#b8b6ae}
+.cf input:focus,.cf textarea:focus{outline:none;border-color:#141414;box-shadow:0 0 0 3px rgba(20,20,20,.08)}
+.cf .has-error input,.cf .has-error textarea{border-color:#e60000}
+.cf .has-error input:focus,.cf .has-error textarea:focus{box-shadow:0 0 0 3px rgba(230,0,0,.12)}
+.cf-error{margin:0;font-size:13px;color:#c40000;display:flex;align-items:center;gap:6px}
+.cf-error::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.cf-under{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cf-count{font-size:12px;color:#8a8c8b;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.cf-topics legend{margin-bottom:10px}
+.cf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cf-chip{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #d6d4cd;border-radius:999px;background:#fff;
+  font-size:14px;color:#2b2d2c;cursor:pointer;user-select:none;transition:border-color .2s ease,background .2s ease,color .2s ease,transform .15s ease}
+.cf-chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.cf-chip:active{transform:scale(.97)}
+.cf-chip.on{background:#141414;border-color:#141414;color:#fff}
+.cf-chip:has(input:focus-visible){outline:2px solid #e60000;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.cf-chip:not(.on):hover{border-color:#141414}}
+.cf-topics.has-error .cf-chip:not(.on){border-color:rgba(230,0,0,.45)}
+
+.cf-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.cf-fail{margin:0;padding:14px 16px;border-radius:6px;background:#fff1f0;border:1px solid #f3c9c6;color:#7a1410;font-size:14.5px;line-height:1.5}
+.cf-fail a{color:inherit;font-weight:600;text-decoration:underline}
+.cf-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cf-send{min-width:180px;justify-content:center}
+.cf-send[disabled]{opacity:.75;cursor:progress}
+.cf-note{margin:0;font-size:13px;color:#8a8c8b}
+.cf-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sd-spin .7s linear infinite}
+
+.cf-done{padding:44px 34px;border:1px solid var(--line);border-radius:10px;background:#fbfaf7;animation:hc-rise .6s var(--ease-out) both}
+.cf-check{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#141414;margin-bottom:22px}
+.cf-check svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:cf-draw .5s var(--ease-out) .25s forwards}
+@keyframes cf-draw{to{stroke-dashoffset:0}}
+.cf-done h3{margin:0 0 10px;font-size:30px;font-weight:300;letter-spacing:-.02em}
+.cf-done p{margin:0 0 26px;font-size:16px;line-height:1.6;color:var(--muted)}
+.cf-done b{color:#141414;font-weight:600;word-break:break-all}
+@media (prefers-reduced-motion:reduce){.cf-check svg{animation:none;stroke-dashoffset:0}.cf-done{animation:none}.cf-spin{animation-duration:1.6s}}
+
+@media (max-width:750px){
+  .cf{padding:22px 18px;gap:20px}
+  .cf-row{grid-template-columns:1fr;gap:20px}
+  .cf-send{width:100%}
+  .cf-actions{gap:12px}
+  .contact-lede{font-size:16px;margin-top:18px}
+  .contact-direct{margin-top:18px}
+  .cf-done{padding:32px 22px}
+}
+/* contact form: beat older generic rules */
+.cf-field label.cf-chip{display:inline-flex;padding:0 16px;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:#2b2d2c;gap:0}
+.cf-field label.cf-chip.on{color:#fff}
+.contact-copy>p.contact-lede{font-size:17px;line-height:1.6;color:var(--muted);margin:26px 0 0;max-width:44ch}
+.contact-copy>p.contact-direct{font-size:15px;line-height:1.6;color:var(--muted);margin:22px 0 0}
+.contact .cf-done h3{font-weight:300!important;font-size:30px;letter-spacing:-.02em!important}
+@media (max-width:750px){
+  .contact-copy>p.contact-lede{font-size:16px;margin-top:18px;max-width:none}
+  .contact-copy>p.contact-direct{margin-top:14px}
+}

@@ -4,7 +4,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!assets/|fonts/|\\.well-known/|m-enter\\.js|robots\\.txt).*)",
+      "source": "/((?!api/|assets/|fonts/|\\.well-known/|m-enter\\.js|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ],

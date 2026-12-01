@@ -29,7 +29,8 @@ const fontPreload = () => ({
 // so the deployed bundle exposes as little of the source as possible.
 export default defineConfig({
   plugins: [react(), cspMeta(), fontPreload()],
-  server: { port: 5173 },
+  // dev only: the contact form posts to /api, served by the Express server on :5000
+  server: { port: 5173, proxy: { '/api': 'http://localhost:5000' } },
   build: { sourcemap: false, target: 'es2020' },
   esbuild: { legalComments: 'none', drop: ['console', 'debugger'] },
 })

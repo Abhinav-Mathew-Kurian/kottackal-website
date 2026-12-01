@@ -10,6 +10,7 @@ import TrustQBand from '../components/TrustQBand.jsx'
 import TeamGrid from '../components/TeamGrid.jsx'
 import BlogCard from '../components/BlogCard.jsx'
 import EvidenceFlow from '../components/EvidenceFlow.jsx'
+import ContactForm from '../components/ContactForm.jsx'
 import IntelligenceLayer from '../components/IntelligenceLayer.jsx'
 
 export default function Home() {
@@ -115,13 +116,11 @@ export default function Home() {
         <Reveal className="contact-copy">
           <p className="eyebrow">WORK WITH US</p>
           <h2>Have a project, partnership or role in mind?</h2>
+          <p className="contact-lede">Utilities, hospitals, banks and research partners: tell us what has to go right, and we will show you how we would check it.</p>
+          <p className="contact-direct">Prefer email? <a className="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
         </Reveal>
         <div className="contact-side">
-          <p>Utilities, hospitals, banks and research partners: tell us what has to go right, and we will show you how we would check it.</p>
-          <a className="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          <div className="btn-row">
-            <a className="primary" href={`mailto:${CONTACT_EMAIL}`}>Email the team <ArrowIcon /></a>
-          </div>
+          <ContactForm />
         </div>
       </section>
     </>

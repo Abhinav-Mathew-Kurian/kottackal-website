@@ -3,12 +3,13 @@ import express from 'express'
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import contact from '../client/api/contact.js'
 
 /*
   Hardened server for the Kottackal site.
   - Serves the built client (client/dist) and a tiny read-only API.
   - Security headers on every response (one list, shared with vercel.json and _headers).
-  - GET and HEAD only; no request bodies are read; small per-IP rate limit.
+  - GET and HEAD only, except POST /api/contact (JSON, 16 KB cap); small per-IP rate limit.
   - No stack traces, framework banners, directory listings or dotfiles.
 */
 
@@ -35,6 +36,7 @@ app.use((req, res, next) => {
 // read-only site: refuse every method but GET and HEAD
 app.use((req, res, next) => {
   if (req.method === 'GET' || req.method === 'HEAD') return next()
+  if (req.method === 'POST' && req.path === '/api/contact') return next()
   if (req.method === 'OPTIONS' && ALLOWED_ORIGINS.length) return next()
   res.setHeader('Allow', 'GET, HEAD')
   return res.status(405).end()
@@ -97,6 +99,8 @@ const projects = [
 ]
 api.get('/health', (_, res) => res.json({ ok: true }))
 api.get('/projects', (_, res) => res.json(projects))
+// the contact form: same handler as the Vercel function in client/api/contact.js
+api.post('/contact', express.json({ limit: '16kb', strict: true }), (req, res, next) => contact(req, res).catch(next))
 api.use((_, res) => res.status(404).json({ error: 'not found' }))
 app.use('/api', api)
 
