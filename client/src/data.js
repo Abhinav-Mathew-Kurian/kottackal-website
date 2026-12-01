@@ -64,6 +64,12 @@ export { heroImage, earthImage, earthSm }
 
 export const CONTACT_EMAIL = 'hello@kottackal.com'
 
+/* registered entities and where they sit */
+export const OFFICES = [
+  { region: 'India', entity: 'Kottackal Business Solutions Pvt. Ltd.', city: 'Thiruvananthapuram (Trivandrum)', place: 'Kerala, India', tz: 'Asia/Kolkata', tzLabel: 'IST' },
+  { region: 'Qatar', entity: 'Kottackal Technologies QFZ LLC', city: 'Qatar Free Zones', place: 'Doha, Qatar', tz: 'Asia/Qatar', tzLabel: 'AST' },
+]
+
 export const NAV = [
   { label: 'Home', type: 'section', id: 'home' },
   { label: 'Products', type: 'section', id: 'products' },

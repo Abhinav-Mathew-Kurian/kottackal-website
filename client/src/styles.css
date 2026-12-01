@@ -2319,3 +2319,71 @@ dt{font-weight:600!important}
   .hero-caption .cap-index b{font-size:28px}
   .hero{min-height:max(100svh,calc(36svh + 690px))}
 }
+
+/* =====================================================================
+   Footer: a black close to the page. Lead line + big email, offices with
+   live local time, link columns, an edge-to-edge wordmark, legal line.
+   ===================================================================== */
+footer.site-foot{--text:#f4f3ef;--muted:rgba(244,243,239,.62);--line:rgba(255,255,255,.12);
+  position:relative;background:#0b0b0b;color:var(--text);border-top:0;padding:88px 4.5% 28px;overflow:hidden;isolation:isolate}
+footer.site-foot::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:#e60000}
+footer.site-foot::after{content:'';position:absolute;z-index:-1;right:-12%;top:-30%;width:60vw;height:60vw;max-width:900px;max-height:900px;
+  background:radial-gradient(closest-side,rgba(230,0,0,.16),rgba(230,0,0,0));pointer-events:none}
+.site-foot .logo .wordmark{color:#fff}
+.site-foot .logo .wordmark small{color:var(--muted)}
+.site-foot p{margin:0}
+
+.sf-lead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:40px;padding-bottom:56px;border-bottom:1px solid var(--line)}
+.sf-brand p{margin-top:22px;font-size:clamp(22px,2.1vw,32px);font-weight:300;line-height:1.2;letter-spacing:-.01em;max-width:20ch;color:var(--text)}
+.sf-mail{display:flex;flex-direction:column;align-items:flex-end;gap:10px;color:var(--text);text-decoration:none}
+.sf-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sf-mail-addr{display:inline-flex;align-items:center;gap:14px;font-size:clamp(26px,3vw,46px);font-weight:300;letter-spacing:-.02em;
+  padding-bottom:6px;background:linear-gradient(#e60000,#e60000) left bottom/100% 1px no-repeat;transition:background-size .45s var(--ease-out),color .2s ease}
+.sf-mail-addr svg{width:.6em;height:.6em;transition:transform .35s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .sf-mail:hover .sf-mail-addr{background-size:100% 2px;color:#fff}
+  .sf-mail:hover .sf-mail-addr svg{transform:translateX(6px)}
+}
+
+.sf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1.25fr)) repeat(2,minmax(0,.75fr));gap:40px;padding:48px 0 8px}
+.sf-label{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#ff3b30;margin-bottom:16px!important}
+.sf-entity{font-size:17px;font-weight:600;line-height:1.3;color:var(--text);margin-bottom:8px!important}
+.sf-addr{font-size:15px;line-height:1.55;color:var(--muted)}
+.sf-time{display:inline-flex;align-items:center;gap:8px;margin-top:16px!important;font:500 12px/1 var(--font);letter-spacing:.08em;color:var(--muted)}
+.sf-time time{color:var(--text);font-variant-numeric:tabular-nums}
+.sf-dot{width:6px;height:6px;border-radius:50%;background:#2fd36b;box-shadow:0 0 0 0 rgba(47,211,107,.5);animation:sf-pulse 2.4s ease-out infinite}
+@keyframes sf-pulse{70%{box-shadow:0 0 0 7px rgba(47,211,107,0)}100%{box-shadow:0 0 0 0 rgba(47,211,107,0)}}
+.sf-col{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.sf-col a,.sf-col button{font-size:15px;color:var(--muted);padding:6px 0;background:none;border:0;text-align:left;cursor:pointer;transition:color .2s ease,transform .25s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.sf-col a:hover,.sf-col button:hover{color:#fff;transform:translateX(3px)}}
+
+.sf-word{margin:56px -1% 0;font-size:clamp(64px,19.2vw,330px);font-weight:300;line-height:.78;letter-spacing:-.055em;text-align:center;white-space:nowrap;
+  color:transparent;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.08) 100%);-webkit-background-clip:text;background-clip:text;user-select:none}
+.sf-word i{font-style:normal;color:#e60000;-webkit-text-fill-color:#e60000}
+
+.sf-legal{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.sf-credits{text-align:right}
+.sf-top{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--text);font:inherit;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.sf-top svg{width:12px;height:12px}
+@media (hover:hover) and (pointer:fine){.sf-top:hover{border-color:#e60000;background:rgba(230,0,0,.12)}}
+.site-foot :focus-visible{outline:2px solid #ff3b30;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.sf-dot{animation:none}}
+
+@media (max-width:1000px){
+  .sf-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}
+  .sf-legal{grid-template-columns:1fr auto}
+  .sf-credits{grid-column:1 / -1;grid-row:2;text-align:left}
+}
+@media (max-width:750px){
+  footer.site-foot{padding:60px 20px 22px}
+  .sf-lead{grid-template-columns:1fr;gap:30px;padding-bottom:36px}
+  .sf-mail{align-items:flex-start}
+  .sf-mail-addr{font-size:clamp(24px,7.4vw,34px)}
+  .sf-grid{gap:30px 18px;padding-top:34px}
+  .sf-office{grid-column:1 / -1;padding-bottom:28px;border-bottom:1px solid var(--line)}
+  .sf-entity{font-size:16px}
+  .sf-word{margin-top:40px;font-size:19.4vw}
+  .sf-legal{grid-template-columns:1fr;gap:12px}
+  .sf-top{justify-self:start;grid-row:1}
+  .sf-credits{grid-row:auto}
+}
