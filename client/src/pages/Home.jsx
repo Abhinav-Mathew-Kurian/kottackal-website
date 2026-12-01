@@ -36,7 +36,7 @@ export default function Home() {
         <div className="products-head-row">
           <Reveal className="products-head">
             <p className="eyebrow">OUR PRODUCTS</p>
-            <h2>Different<br />domains.<br /><em>A common<br />purpose.</em></h2>
+            <h2>Different{' '}<br />domains.{' '}<br /><em>A common{' '}<br />purpose.</em></h2>
             <p>Four products, each built for a field where a wrong answer is expensive, and each one shows how it reached its answer.</p>
           </Reveal>
           <div className="products-visual">

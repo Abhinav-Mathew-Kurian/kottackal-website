@@ -285,9 +285,18 @@ export const PRODUCTS = [
   },
 ]
 
+/* the short statement beside each hero slide, one line per row */
+const HERO_CAPTIONS = {
+  intro: ['Technology', 'for people,', 'industries', 'and a cleaner', 'tomorrow.'],
+  'trust-q': ['Keeping', 'the lights on', 'when a power', 'line fails.'],
+  'vericura-ai': ['Safer', 'prescriptions,', 'each one', 'checked', 'with proof.'],
+  greenpoint: ['EV charging', 'that helps', 'the grid', 'hold steady.'],
+  tradetrip: ['Trade finance', 'that starts', 'with a single', 'upload.'],
+}
+
 export const HERO_SLIDES = [
-  { kind: 'intro', image: heroImage, theme: 'intro', eyebrow: 'REAL PROBLEMS. REAL SYSTEMS.' },
-  ...PRODUCTS.map((p) => ({ kind: 'product', ...p })),
+  { kind: 'intro', image: heroImage, theme: 'intro', eyebrow: 'REAL PROBLEMS. REAL SYSTEMS.', caption: HERO_CAPTIONS.intro },
+  ...PRODUCTS.map((p) => ({ kind: 'product', ...p, caption: HERO_CAPTIONS[p.slug] ?? HERO_CAPTIONS.intro })),
 ]
 
 export const FEATURES = [

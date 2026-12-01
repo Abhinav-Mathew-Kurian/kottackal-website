@@ -206,8 +206,19 @@ export default function HeroCarousel({ goTo }) {
         <ArrowIcon />
       </button>
 
-      <div className="hero-caption" aria-hidden="true">
-        <p>TECHNOLOGY<br />FOR PEOPLE,<br />INDUSTRIES<br />AND A CLEANER<br />TOMORROW.</p>
+      {/* keyed by slide: each slide brings its own statement, lines rising in after the wipe */}
+      <div className="hero-caption" aria-hidden="true" key={`cap-${index}`}>
+        <span className="cap-index">
+          <b>{String(index + 1).padStart(2, '0')}</b> / {String(n).padStart(2, '0')}
+          <span className="cap-name">{LABELS[index]}</span>
+        </span>
+        <p>
+          {s.caption.map((line, i) => (
+            <span className="cap-line" key={i}>
+              <span style={{ animationDelay: `${380 + i * 70}ms` }}>{line}</span>
+            </span>
+          ))}
+        </p>
         <span className="rule" />
       </div>
 

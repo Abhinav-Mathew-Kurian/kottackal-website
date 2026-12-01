@@ -2219,3 +2219,40 @@ dt{font-weight:600!important}
 .logo .mark,.logo.static .mark{display:block;width:auto;height:32px;border-radius:0;background:none;object-fit:contain}
 .logo{gap:11px}
 @media (hover:hover) and (pointer:fine){.site-header .logo:hover .mark{transform:translateX(2px)}}
+
+/* ---------- hero caption: a statement per slide ---------- */
+.hero-caption .cap-index{display:flex;align-items:baseline;gap:6px;margin:0 0 14px;font:500 11px/1 var(--font);letter-spacing:.14em;color:var(--muted);animation:hc-fade .6s ease .3s both}
+.hero-caption .cap-index b{color:#ff3b30;font-weight:600}
+.hero-caption .cap-name{margin-left:8px;padding-left:10px;border-left:1px solid rgba(255,255,255,.35);text-transform:uppercase}
+.hero-caption .cap-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.hero-caption .cap-line>span{display:inline-block;animation:word-up .9s var(--ease-out) both}
+.hero-caption .rule{transform-origin:left;animation:cap-rule .9s var(--ease-out) .7s both}
+@keyframes cap-rule{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.hero-caption .cap-line>span,.hero-caption .rule,.hero-caption .cap-index{animation:none!important}}
+
+/* phones and tablets: the caption sits on the photograph band instead of hiding */
+@media (max-width:1023px){
+  .hero-caption{display:block;top:auto;right:auto;left:20px;bottom:76px;max-width:none}
+  .hero-caption p{font-size:21px;line-height:1.16;font-weight:400;letter-spacing:0;margin-bottom:14px}
+  .hero-caption::before{inset:-36px -60px -30px -40px}
+}
+@media (min-width:751px) and (max-width:1023px){
+  .hero-caption{left:4.5%;bottom:92px}
+  .hero-caption p{font-size:18px}
+}
+@media (max-width:375px), (max-width:750px) and (max-height:700px){
+  .hero-caption{bottom:68px}
+  .hero-caption p{font-size:17px;margin-bottom:10px}
+  .hero-caption .cap-index{margin-bottom:10px}
+}
+
+/* ---------- phones: headings and lines use the full width ---------- */
+@media (max-width:750px){
+  .products-head h2 br{display:none}
+  .products-head h2 em{display:block}
+  .contact{margin:0;padding:56px 20px 48px;row-gap:24px}
+  .contact h2{max-width:none;text-wrap:pretty}
+  .contact-side>p{max-width:none}
+  .vault-line,.phero-line,.stage-line,.panel-body .panel-headline,.panel-headline{max-width:none;text-wrap:pretty}
+  .vault-fact,.vault-fact-label,.stage-fact,.stage-fact>span,.phero-readout dd{max-width:none}
+}
