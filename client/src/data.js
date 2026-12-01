@@ -294,9 +294,12 @@ const HERO_CAPTIONS = {
   tradetrip: ['Trade finance', 'that starts', 'with a single', 'upload.'],
 }
 
+/* caption ink per slide on desktop: 'dark' where the photo is light behind it (phones put the caption on white) */
+const HERO_CAPTION_TONE = { 'trust-q': 'dark', tradetrip: 'dark' }
+
 export const HERO_SLIDES = [
   { kind: 'intro', image: heroImage, theme: 'intro', eyebrow: 'REAL PROBLEMS. REAL SYSTEMS.', caption: HERO_CAPTIONS.intro },
-  ...PRODUCTS.map((p) => ({ kind: 'product', ...p, caption: HERO_CAPTIONS[p.slug] ?? HERO_CAPTIONS.intro })),
+  ...PRODUCTS.map((p) => ({ kind: 'product', ...p, caption: HERO_CAPTIONS[p.slug] ?? HERO_CAPTIONS.intro, tone: HERO_CAPTION_TONE[p.slug] })),
 ]
 
 export const FEATURES = [
