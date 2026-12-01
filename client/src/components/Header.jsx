@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { NAV, PRODUCTS } from '../data.js'
 import { ArrowIcon } from '../icons.jsx'
+import logoMark from '../assets/logo-mark.png'
 
 export function useGoToSection() {
   const location = useLocation()
@@ -50,7 +51,7 @@ export default function Header() {
             if (location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
           }}
         >
-          <span className="mark">K</span>
+          <img className="mark" src={logoMark} alt="" width="17" height="32" />
           <span className="wordmark">
             Kottackal
             <small>BUSINESS SOLUTIONS</small>

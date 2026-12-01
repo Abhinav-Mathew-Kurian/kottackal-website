@@ -2173,3 +2173,49 @@ dt{font-weight:600!important}
   .post-actions .primary,.post-actions .secondary{width:100%;justify-content:center}
   .press-strip li{font-size:15px}
 }
+
+/* ---------- phone: tighter rhythm, compact footer ---------- */
+@media (max-width:750px){
+  .partners{padding:28px 0 30px}
+  .partners-head{margin-bottom:18px}
+  .products{padding:48px 20px 44px}
+  .products-head-row{margin-bottom:26px;gap:14px}
+  .showcase{gap:12px}
+  .panel{min-height:440px}
+  .panel .panel-body{padding-top:190px}
+  .tq{padding:52px 20px 48px}
+  .tq-pipe{margin-top:36px;gap:6px}
+  .tq-pipe li{padding-top:26px}
+  .tq-pillars{gap:8px}
+  .why{padding:48px 20px}
+  .why-intro{margin-bottom:34px;gap:18px}
+  .impact{padding:44px 20px}
+  .impact .stats{row-gap:22px}
+  .team-teaser{padding:48px 20px 24px}
+  .blog-teaser{padding:24px 20px 36px}
+  .blog-head{margin-bottom:28px}
+  .team-grid{gap:10px}
+  .team-card{padding:16px 18px;display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:center}
+  .team-card .avatar{grid-row:1 / span 2;margin:0;width:48px;height:48px;font-size:14px}
+  .team-card h3{margin:0 0 2px;font-size:16px}
+  .section-cta{margin-top:24px}
+  .contact{margin:12px 12px 28px;padding:34px 22px}
+  .sec-head{margin-bottom:22px}
+
+  /* footer: brand, then Explore + Products side by side, big wordmark, one-line legal */
+  footer{padding:36px 20px 24px}
+  .foot-top{grid-template-columns:1fr 1fr;gap:26px 18px}
+  .foot-brand{grid-column:1 / -1;gap:4px}
+  .foot-brand .logo{margin-bottom:8px}
+  .foot-brand span,.foot-brand a{font-size:14px}
+  .foot-nav a,.foot-nav button,.foot-products a,.foot-brand a{min-height:40px;font-size:15px}
+  .foot-nav,.foot-products{padding-top:16px;border-top:1px solid var(--line)}
+  .foot-nav{margin:0}
+  .foot-word{margin:30px 0 0;font-size:16.2vw;letter-spacing:-.045em}
+  .foot-bottom{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;gap:6px}
+}
+
+/* ---------- logo: the two-arc mark replaces the red "K" tile ---------- */
+.logo .mark,.logo.static .mark{display:block;width:auto;height:32px;border-radius:0;background:none;object-fit:contain}
+.logo{gap:11px}
+@media (hover:hover) and (pointer:fine){.site-header .logo:hover .mark{transform:translateX(2px)}}

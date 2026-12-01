@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { NAV, PRODUCTS, CREDITS, CREDITS_FULL, CONTACT_EMAIL } from '../data.js'
 import { PinIcon, MailIcon } from '../icons.jsx'
 import { useGoToSection } from './Header.jsx'
+import logoMark from '../assets/logo-mark.png'
 
 export default function Footer() {
   const goToSection = useGoToSection()
@@ -11,7 +12,7 @@ export default function Footer() {
       <div className="foot-top">
         <div className="foot-brand">
           <div className="logo static">
-            <span className="mark">K</span>
+            <img className="mark" src={logoMark} alt="" width="17" height="32" />
             <span className="wordmark">Kottackal<small>BUSINESS SOLUTIONS</small></span>
           </div>
           <span><PinIcon /> Thiruvananthapuram, Kerala, India</span>
