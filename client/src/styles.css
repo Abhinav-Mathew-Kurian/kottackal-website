@@ -2228,13 +2228,26 @@ dt{font-weight:600!important}
 .hero-caption .cap-line>span{display:inline-block;animation:word-up .9s var(--ease-out) both}
 .hero-caption .rule{transform-origin:left;animation:cap-rule .9s var(--ease-out) .7s both}
 @keyframes cap-rule{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.hero-caption .cap-line>span,.hero-caption .rule,.hero-caption .cap-index{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.hero-caption,.hero-caption .cap-line>span,.hero-caption .rule,.hero-caption .cap-index{animation:none!important}}
+
+/* caption panel: frosted white glass with a red edge, in the site's light palette (no dark scrim) */
+.hero-caption{--text:#141414;--muted:#5a5c5b;color:var(--text);
+  padding:18px 22px 18px 20px;border-left:2px solid var(--red,#e60000);border-radius:0 6px 6px 0;
+  background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -22px rgba(0,0,0,.45);
+  animation:cap-in .7s var(--ease-out) .2s both}
+@keyframes cap-in{from{opacity:0;transform:translateY(10px)}}
+.hero-caption::before{content:none}
+.hero-caption p{color:var(--text);text-shadow:none;font-weight:600}
+.hero-caption .cap-index b{color:var(--red,#e60000)}
+.hero-caption .cap-name{border-left-color:rgba(0,0,0,.2)}
+.hero-caption .rule{background:var(--red,#e60000);height:2px;width:32px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hero-caption{background:rgba(255,255,255,.94)}}
 
 /* phones and tablets: the caption sits on the photograph band instead of hiding */
 @media (max-width:1023px){
   .hero-caption{display:block;top:auto;right:auto;left:20px;bottom:76px;max-width:none}
   .hero-caption p{font-size:21px;line-height:1.16;font-weight:400;letter-spacing:0;margin-bottom:14px}
-  .hero-caption::before{inset:-36px -60px -30px -40px}
 }
 @media (min-width:751px) and (max-width:1023px){
   .hero-caption{left:4.5%;bottom:92px}
@@ -2256,3 +2269,4 @@ dt{font-weight:600!important}
   .vault-line,.phero-line,.stage-line,.panel-body .panel-headline,.panel-headline{max-width:none;text-wrap:pretty}
   .vault-fact,.vault-fact-label,.stage-fact,.stage-fact>span,.phero-readout dd{max-width:none}
 }
+@media (max-width:1023px){.hero-caption{background:rgba(255,255,255,.97)}}
