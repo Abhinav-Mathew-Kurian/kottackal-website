@@ -1375,8 +1375,6 @@ dt{font-weight:600!important}
   .panel .panel-body{padding-top:240px}
   .panel .panel-shade,.panel[data-open] .panel-shade{background:linear-gradient(180deg,rgba(244,243,238,0) 0%,rgba(244,243,238,.6) 150px,#f4f3ee 240px)}
 }
-/* the Edinburgh crest has detail inside the shield: grey it rather than flatten it to a silhouette */
-.marquee-row img[src*="edinburgh"]{filter:grayscale(1) contrast(1.1);opacity:.75}
 
 /* ---------- TRUST-Q band: grid recovery diagram (light) ---------- */
 .tq-visual{--text:#1c1c1c;--muted:#5a5d5c;--line:#e0ded8;--card-line:#d6d3c9;

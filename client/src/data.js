@@ -10,7 +10,6 @@ import colabLogo from './assets/partners/colab.svg'
 import iitmLogo from './assets/partners/iitm.svg'
 import hbkuLogo from './assets/partners/hbku.svg'
 import napierLogo from './assets/partners/napier.png'
-import edinburghLogo from './assets/partners/edinburgh.svg'
 import heroSm from './assets/hero-campus-sm.webp'
 import pressTqi from './assets/press/quantum-insider.webp'
 import pressTqiSm from './assets/press/quantum-insider-sm.webp'
@@ -83,7 +82,6 @@ export const PARTNERS = [
   { name: 'IIT Madras', logo: iitmLogo, h: 70, w: 500, nh: 500 },
   { name: 'Hamad Bin Khalifa University', logo: hbkuLogo, h: 58, w: 109, nh: 56 },
   { name: 'Edinburgh Napier University', logo: napierLogo, h: 34, w: 240, nh: 72, url: 'https://www.napier.ac.uk/' },
-  { name: 'The University of Edinburgh', logo: edinburghLogo, h: 52, w: 400, nh: 100, url: 'https://www.ed.ac.uk/' },
 ]
 
 export const PRODUCTS = [
