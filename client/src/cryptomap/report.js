@@ -1,5 +1,6 @@
 /* CryptoMap report: the inventory as JSON, and the page's print view as PDF */
 import { STATUS, CLASS, summarise, DISCLAIMER } from './rules.js'
+import { gradeFor } from './grade.js'
 
 export function buildReport({ kind, target, findings, meta = {} }) {
   return {
@@ -7,6 +8,7 @@ export function buildReport({ kind, target, findings, meta = {} }) {
     version: '1.0',
     generatedAt: new Date().toISOString(),
     scan: { kind, target, ...meta },
+    grade: gradeFor(kind, findings),
     summary: summarise(findings),
     statusLegend: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])),
     classificationLegend: CLASS,

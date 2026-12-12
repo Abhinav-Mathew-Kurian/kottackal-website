@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import contact from '../client/api/contact.js'
 import cryptomapTls from '../client/api/cryptomap-tls.js'
+import cryptomapBadge from '../client/api/cryptomap-badge.js'
 
 /*
   Hardened server for the Kottackal site.
@@ -104,6 +105,8 @@ api.get('/projects', (_, res) => res.json(projects))
 api.post('/contact', express.json({ limit: '16kb', strict: true }), (req, res, next) => contact(req, res).catch(next))
 // CryptoMap TLS scan: same handler as the Vercel function in client/api/cryptomap-tls.js
 api.post('/cryptomap-tls', express.json({ limit: '2kb', strict: true }), (req, res, next) => cryptomapTls(req, res).catch(next))
+// CryptoMap live badge: same handler as client/api/cryptomap-badge.js
+api.get('/cryptomap-badge', (req, res, next) => cryptomapBadge(req, res).catch(next))
 api.use((_, res) => res.status(404).json({ error: 'not found' }))
 app.use('/api', api)
 

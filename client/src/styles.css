@@ -2598,3 +2598,33 @@ footer.site-foot::after{content:'';position:absolute;z-index:-1;right:-12%;top:-
   html.cm-print .cmx-results-head{padding-top:0}
   html.cm-print .cmx-bar i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* CryptoMap grade, share and badge */
+.cmx-grade{display:flex;gap:28px;align-items:flex-start;margin:28px 0 4px;padding:24px 26px;border:1px solid var(--line);border-left:6px solid var(--g);background:var(--bg)}
+.cmx-grade-letter{flex:none;width:96px;height:96px;display:grid;place-items:center;background:var(--g);color:#fff;font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.cmx-grade-title{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cmx-grade ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cmx-grade li{font-size:15px;line-height:1.45;padding-left:20px;position:relative}
+.cmx-grade li:before{content:'·';position:absolute;left:6px;color:var(--muted)}
+.cmx-grade li.minus:before{content:'−';color:var(--red);left:4px}
+.cmx-grade li.plus:before{content:'+';color:var(--st-pqc);left:4px}
+.cmx-grade li b{margin-left:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+.cmx-share{margin:20px 0 0;padding:14px 16px;background:var(--bg-alt);border:1px solid var(--line);font-size:14.5px;line-height:1.6}
+.cmx-share input{display:block;width:100%;margin:8px 0 4px;padding:8px 10px;font:12.5px 'DM Mono','DM Mono Fallback',monospace;border:1px solid var(--card-line);background:var(--bg);color:var(--text)}
+.cmx-share .cmx-small{display:block;margin:4px 0 0}
+.cmx-badge-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;margin:22px 0 0;padding:20px 22px;border:1px solid var(--line)}
+.cmx-badge-panel .cmx-small{margin:0}
+.cmx-code-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;min-width:0}
+.cmx-code-row code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:9px 12px;font:12px 'DM Mono','DM Mono Fallback',monospace;background:var(--bg-alt);border:1px solid var(--line)}
+.cmx-print-grade{display:none}
+@media (max-width:750px){
+  .cmx-grade{flex-direction:column;gap:16px;padding:20px}
+  .cmx-grade-letter{width:72px;height:72px;font-size:40px}
+  .cmx-badge-panel{grid-template-columns:minmax(0,1fr)}
+  .cmx-code-row{flex-direction:column;align-items:stretch}
+}
+@media print{
+  html.cm-print .cmx-share,html.cm-print .cmx-badge-panel{display:none!important}
+  html.cm-print .cmx-print-grade{display:block;font-size:12px;margin:12px 0 0}
+  html.cm-print .cmx-grade-letter{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

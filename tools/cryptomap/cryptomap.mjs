@@ -73,5 +73,6 @@ for (const f of list) {
 }
 const s = summarise(report.inventory)
 console.log(`\n${s.total} findings · ${Object.entries(s.byStatus).filter(([, n]) => n).map(([k, n]) => `${n} ${STATUS[k].label.toLowerCase()}`).join(' · ')}`)
+console.log(`post-quantum readiness grade: ${report.grade.grade}  (${report.grade.reasons.map((r) => r.text).join('; ')})`)
 console.log(DISCLAIMER)
 if (jsonOut) { await writeFile(jsonOut, JSON.stringify(report, null, 2)); console.log(`report written to ${jsonOut}`) }

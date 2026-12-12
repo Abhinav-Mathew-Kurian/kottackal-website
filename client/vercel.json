@@ -75,10 +75,26 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/api/cryptomap-badge",
+      "headers": [
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; style-src 'unsafe-inline'"
+        }
+      ]
     }
   ],
   "functions": {
     "api/cryptomap-tls.js": {
+      "maxDuration": 30
+    },
+    "api/cryptomap-badge.js": {
       "maxDuration": 30
     }
   }

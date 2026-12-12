@@ -61,6 +61,7 @@ export default function App() {
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/cryptomap" element={<CryptoMap />} />
+            <Route path="/cryptomap/r" element={<CryptoMap />} />
           </Routes>
           </Suspense>
         </motion.main>

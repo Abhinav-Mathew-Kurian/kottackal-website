@@ -1,14 +1,17 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { STATUS, CLASS, summarise, DISCLAIMER, resetIds } from '../cryptomap/rules.js'
 import { scanFiles } from '../cryptomap/scanCode.js'
 import { filesFromZip, filesFromList, filesFromGitHub, GITHUB_LIMIT } from '../cryptomap/sources.js'
 import { buildReport, downloadJson, printPdf } from '../cryptomap/report.js'
+import { gradeFor, GRADE_COLOR } from '../cryptomap/grade.js'
+import { encodeReport, decodeReport, SHARE_DAYS } from '../cryptomap/share.js'
 
 const ORDER = Object.keys(STATUS)
 const PRIO = { High: 0, Medium: 1, Low: 2, None: 3 }
 
-function Summary({ findings }) {
-  const s = summarise(findings)
+function Summary({ findings, summary }) {
+  const s = summary || summarise(findings)
   const total = s.total || 1
   const action = s.byStatus.weak + s.byStatus.vulnerable
   return (
@@ -26,6 +29,43 @@ function Summary({ findings }) {
           <li key={k} className={`st-${k}`}><span />{STATUS[k].label} <b>{s.byStatus[k]}</b></li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+function GradePanel({ grade, kind }) {
+  return (
+    <div className="cmx-grade" style={{ '--g': GRADE_COLOR[grade.grade] }}>
+      <div className="cmx-grade-letter" aria-label={`Grade ${grade.grade}`}>{grade.grade}</div>
+      <div>
+        <p className="cmx-grade-title">Post-quantum readiness{kind === 'tls' ? ' of this endpoint' : ' of this code'}</p>
+        <ul>
+          {grade.reasons.map((r) => (
+            <li key={r.text} className={r.points < 0 ? 'minus' : r.points > 0 ? 'plus' : ''}>{r.text}{r.points ? <b>{r.points > 0 ? `+${r.points}` : r.points}</b> : null}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+function BadgePanel({ host }) {
+  const [copied, setCopied] = useState(false)
+  const origin = window.location.origin
+  const src = `${origin}/api/cryptomap-badge?host=${encodeURIComponent(host)}`
+  const html = `<a href="${origin}/cryptomap?scan=${encodeURIComponent(host)}"><img src="${src}" alt="CryptoMap post-quantum readiness grade for ${host}" height="22"></a>`
+  const copy = async () => { try { await navigator.clipboard.writeText(html); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ } }
+  return (
+    <div className="cmx-badge-panel">
+      <div>
+        <p className="cmx-grade-title">Show your grade</p>
+        <p className="cmx-small">A live badge for your own site. It re-checks the endpoint daily, so it always shows the current grade.</p>
+      </div>
+      <img src={src} alt={`CryptoMap grade badge for ${host}`} height="22" />
+      <div className="cmx-code-row">
+        <code>{html}</code>
+        <button type="button" className="secondary" onClick={copy}>{copied ? 'Copied' : 'Copy HTML'}</button>
+      </div>
     </div>
   )
 }
@@ -79,7 +119,7 @@ function Row({ f, open, onToggle }) {
   )
 }
 
-function Results({ result, onReset }) {
+function Results({ result, onReset, shared }) {
   const [status, setStatus] = useState('action')
   const [cls, setCls] = useState('all')
   const [q, setQ] = useState('')
@@ -95,7 +135,20 @@ function Results({ result, onReset }) {
       .sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || STATUS[a.status].rank - STATUS[b.status].rank || a.location.localeCompare(b.location))
   }, [findings, status, cls, q])
 
-  const report = () => buildReport({ kind: result.kind, target: result.target, findings, meta: result.meta })
+  const grade = useMemo(() => result.grade || gradeFor(result.kind, findings), [result, findings])
+  const [share, setShare] = useState('')
+  const makeLink = async () => {
+    setShare('Preparing link…')
+    try {
+      const { hash, shown, total } = await encodeReport(result)
+      const url = `${window.location.origin}/cryptomap/r#${hash}`
+      await navigator.clipboard.writeText(url).catch(() => {})
+      setShare(shown < total ? `Link copied. It holds the ${shown} highest-priority of ${total} findings and expires in ${SHARE_DAYS} days.` : `Link copied. It expires in ${SHARE_DAYS} days.`)
+      setShareUrl(url)
+    } catch (e) { setShare(e.message) }
+  }
+  const [shareUrl, setShareUrl] = useState('')
+  const report = () => ({ ...buildReport({ kind: result.kind, target: result.target, findings, meta: result.meta }), grade })
   const sorted = [...findings].sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || STATUS[a.status].rank - STATUS[b.status].rank)
 
   return (
@@ -107,14 +160,23 @@ function Results({ result, onReset }) {
           <p className="cmx-meta">{result.note}</p>
         </div>
         <div className="cmx-actions">
+          {!shared && <button type="button" className="secondary" onClick={makeLink}>Share link</button>}
           <button type="button" className="secondary" onClick={() => downloadJson(report())}>Download JSON</button>
           <button type="button" className="secondary" onClick={printPdf}>Save as PDF</button>
-          <button type="button" className="primary" onClick={onReset}>New scan</button>
+          {shared ? <Link className="primary" to="/cryptomap">Run your own scan</Link> : <button type="button" className="primary" onClick={onReset}>New scan</button>}
         </div>
       </div>
 
-      <Summary findings={findings} />
+      {share && (
+        <p className="cmx-share" role="status">{share}{shareUrl && <> <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} aria-label="Share link" /></>}<span className="cmx-small"> The report lives inside the link itself; nothing is stored on our servers.</span></p>
+      )}
+      {shared && (
+        <p className="cmx-share">Shared report · scanned {new Date(result.at).toUTCString()} · link expires {new Date(result.exp).toISOString().slice(0, 10)}{result.shown < result.total ? ` · showing the ${result.shown} highest-priority of ${result.total} findings` : ''}</p>
+      )}
+      <GradePanel grade={grade} kind={result.kind} />
+      <Summary findings={findings} summary={result.summary} />
       {result.kind === 'tls' && <TlsOverview meta={result.meta} />}
+      {result.kind === 'tls' && result.meta?.host !== undefined && <BadgePanel host={result.meta.host} />}
 
       {findings.length === 0 ? (
         <p className="cmx-empty">No cryptographic assets were detected. That can mean the code delegates all cryptography to its platform, or that the files scanned did not include it.</p>
@@ -150,6 +212,7 @@ function Results({ result, onReset }) {
       )}
 
       {/* print view: the whole inventory with recommendations */}
+      <p className="cmx-print-grade">Post-quantum readiness grade: <b>{grade.grade}</b> ({grade.reasons.map((r) => r.text).join('; ')})</p>
       <table className="cmx-print">
         <thead><tr><th>ID</th><th>Priority</th><th>Status</th><th>Algorithm</th><th>Location</th><th>Recommendation</th></tr></thead>
         <tbody>
@@ -164,8 +227,8 @@ function Results({ result, onReset }) {
   )
 }
 
-function TlsForm({ onResult, busy, setBusy }) {
-  const [target, setTarget] = useState('')
+function TlsForm({ onResult, busy, setBusy, initial = '' }) {
+  const [target, setTarget] = useState(initial)
   const [consent, setConsent] = useState(false)
   const [err, setErr] = useState('')
 
@@ -181,7 +244,7 @@ function TlsForm({ onResult, busy, setBusy }) {
       onResult({
         kind: 'tls', target: j.target, findings: j.findings, at: Date.now(),
         note: `${j.address} · ${j.protocols.join(', ')} · ${(j.durationMs / 1000).toFixed(1)} s${j.cached ? ' · recent result' : ''}`,
-        meta: { address: j.address, protocols: j.protocols, groups: j.groups, suites: j.suites, certificates: j.certificates, trusted: j.trusted, scannedAt: j.scannedAt },
+        meta: { host: j.port === 443 ? j.host : `${j.host}:${j.port}`, address: j.address, protocols: j.protocols, groups: j.groups, suites: j.suites, certificates: j.certificates, trusted: j.trusted, scannedAt: j.scannedAt },
       })
     } catch (e2) {
       setErr(e2.message)
@@ -284,7 +347,20 @@ export default function CryptoMap() {
   const [tab, setTab] = useState('tls')
   const [busy, setBusy] = useState('')
   const [result, setResult] = useState(null)
+  const [shared, setShared] = useState(null)
   const top = useRef(null)
+  const location = useLocation()
+  const prefill = new URLSearchParams(location.search).get('scan') || ''
+  const sharedView = location.pathname.replace(/\/$/, '') === '/cryptomap/r'
+
+  useEffect(() => {
+    if (!sharedView) { setShared(null); return }
+    const hash = window.location.hash.slice(1)
+    if (!hash) { setShared({ error: 'This link has no report in it.' }); return }
+    decodeReport(hash)
+      .then((r) => setShared(r.expired ? { error: 'This shared report has expired. Shared links last 30 days; run a fresh scan to see the current state.' } : r))
+      .catch(() => setShared({ error: 'This link is damaged or incomplete. Ask for it again, or run your own scan.' }))
+  }, [sharedView, location.hash])
 
   const onResult = (r) => {
     setResult(r)
@@ -309,7 +385,11 @@ export default function CryptoMap() {
       </section>
 
       <div ref={top} className="cmx-anchor" />
-      {result ? (
+      {sharedView ? (
+        shared?.error ? (
+          <section className="cmx-scan"><p className="cmx-err">{shared.error}</p><p><Link className="primary" to="/cryptomap">Run a scan</Link></p></section>
+        ) : shared ? <Results result={shared} shared /> : <p className="cmx-busy"><span className="cmx-spin" />Opening report…</p>
+      ) : result ? (
         <Results result={result} onReset={() => setResult(null)} />
       ) : (
         <section className="cmx-scan">
@@ -318,7 +398,7 @@ export default function CryptoMap() {
             <button type="button" role="tab" aria-selected={tab === 'code'} onClick={() => setTab('code')} disabled={!!busy}>Code repository</button>
           </div>
           <div role="tabpanel">
-            {tab === 'tls' ? <TlsForm onResult={onResult} busy={busy} setBusy={setBusy} /> : <CodeForm onResult={onResult} busy={busy} setBusy={setBusy} />}
+            {tab === 'tls' ? <TlsForm onResult={onResult} busy={busy} setBusy={setBusy} initial={prefill} /> : <CodeForm onResult={onResult} busy={busy} setBusy={setBusy} />}
           </div>
           {busy && <p className="cmx-busy" role="status"><span className="cmx-spin" />{busy}</p>}
         </section>
