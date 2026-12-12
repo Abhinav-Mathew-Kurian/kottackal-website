@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowIcon } from '../icons.jsx'
 
 const PILLARS = [
@@ -56,7 +57,8 @@ export default function CryptoMapBand({ goTo }) {
           </dl>
 
           <div className="btn-row">
-            <button type="button" className="primary" onClick={() => goTo?.('contact')}>Ask about a scan <ArrowIcon /></button>
+            <Link className="primary" to="/cryptomap">Run a free scan <ArrowIcon /></Link>
+            <button type="button" className="secondary" onClick={() => goTo?.('contact')}>Talk to us about migration</button>
           </div>
         </div>
 

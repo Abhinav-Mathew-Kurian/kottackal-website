@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 // The page's Content-Security-Policy, added to index.html in production builds only:
 // Vite's dev server needs inline scripts and a websocket that this policy forbids.
 // The same policy is also sent as a header by server/index.js, vercel.json and _headers.
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
 
 const cspMeta = () => ({
   name: 'csp-meta',

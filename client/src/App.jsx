@@ -11,14 +11,16 @@ const loadProduct = () => import('./pages/ProductDetail.jsx')
 const loadAbout = () => import('./pages/About.jsx')
 const loadBlog = () => import('./pages/Blog.jsx')
 const loadPost = () => import('./pages/BlogPost.jsx')
+const loadCryptoMap = () => import('./pages/CryptoMap.jsx')
 const ProductDetail = lazy(loadProduct)
 const About = lazy(loadAbout)
 const Blog = lazy(loadBlog)
 const BlogPost = lazy(loadPost)
+const CryptoMap = lazy(loadCryptoMap)
 
 function usePrefetchPages() {
   useEffect(() => {
-    const run = () => { loadProduct(); loadAbout(); loadBlog(); loadPost() }
+    const run = () => { loadProduct(); loadAbout(); loadBlog(); loadPost(); loadCryptoMap() }
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500))
     const id = idle(run, { timeout: 4000 })
     return () => (window.cancelIdleCallback || clearTimeout)(id)
@@ -58,6 +60,7 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/cryptomap" element={<CryptoMap />} />
           </Routes>
           </Suspense>
         </motion.main>

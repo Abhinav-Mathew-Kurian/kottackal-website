@@ -1,0 +1,347 @@
+import { useMemo, useRef, useState } from 'react'
+import { STATUS, CLASS, summarise, DISCLAIMER, resetIds } from '../cryptomap/rules.js'
+import { scanFiles } from '../cryptomap/scanCode.js'
+import { filesFromZip, filesFromList, filesFromGitHub, GITHUB_LIMIT } from '../cryptomap/sources.js'
+import { buildReport, downloadJson, printPdf } from '../cryptomap/report.js'
+
+const ORDER = Object.keys(STATUS)
+const PRIO = { High: 0, Medium: 1, Low: 2, None: 3 }
+
+function Summary({ findings }) {
+  const s = summarise(findings)
+  const total = s.total || 1
+  const action = s.byStatus.weak + s.byStatus.vulnerable
+  return (
+    <div className="cmx-summary">
+      <div className="cmx-head-figs">
+        <p><b>{s.total}</b> cryptographic assets found</p>
+        <p><b className="cmx-red">{action}</b> need migration or fixing</p>
+        <p><b>{s.byPriority.High}</b> high priority</p>
+      </div>
+      <div className="cmx-bar" role="img" aria-label={ORDER.map((k) => `${s.byStatus[k]} ${STATUS[k].label}`).join(', ')}>
+        {ORDER.map((k) => s.byStatus[k] ? <i key={k} className={`st-${k}`} style={{ flexGrow: s.byStatus[k] / total }} /> : null)}
+      </div>
+      <ul className="cmx-legend">
+        {ORDER.map((k) => (
+          <li key={k} className={`st-${k}`}><span />{STATUS[k].label} <b>{s.byStatus[k]}</b></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function TlsOverview({ meta }) {
+  const pq = meta.groups?.filter((g) => g.supported && /MLKEM/.test(g.group)) || []
+  const leaf = meta.certificates?.[0]
+  return (
+    <dl className="cmx-overview">
+      <div><dt>Post-quantum key exchange</dt><dd className={pq.length ? 'ok' : 'bad'}>{pq.length ? `Yes · ${pq.map((g) => g.group).join(', ')}` : 'No'}</dd></div>
+      <div><dt>Protocols accepted</dt><dd className={meta.protocols?.some((p) => /1\.[01]/.test(p)) ? 'bad' : ''}>{meta.protocols?.join(', ') || '—'}</dd></div>
+      <div><dt>Server certificate</dt><dd>{leaf ? `${leaf.key || '—'} · ${leaf.signature || ''}` : '—'}</dd></div>
+      <div><dt>Expires</dt><dd>{leaf ? new Date(leaf.notAfter).toISOString().slice(0, 10) : '—'}</dd></div>
+      <div><dt>Publicly trusted</dt><dd className={meta.trusted ? '' : 'bad'}>{meta.trusted ? 'Yes' : 'No'}</dd></div>
+      <div><dt>Cipher suites accepted</dt><dd>{meta.suites?.length ?? '—'}</dd></div>
+    </dl>
+  )
+}
+
+function Row({ f, open, onToggle }) {
+  return (
+    <>
+      <tr className={`cmx-row${open ? ' open' : ''}`} onClick={onToggle} tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onToggle())} aria-expanded={open}>
+        <td><span className={`cmx-prio p-${f.priority}`}>{f.priority}</span></td>
+        <td><span className={`cmx-st st-${f.status}`}><span />{STATUS[f.status].short}</span></td>
+        <td><b>{f.algorithm}</b><small>{f.detail}</small></td>
+        <td>{f.asset}</td>
+        <td className="cmx-loc">{f.location}</td>
+        <td>{CLASS[f.classification]}<small>{f.confidence} confidence</small></td>
+      </tr>
+      {open && (
+        <tr className="cmx-detail">
+          <td colSpan={6}>
+            <div>
+              <p className="cmx-rec"><b>Recommendation.</b> {f.recommendation}</p>
+              <dl>
+                <div><dt>Asset ID</dt><dd>{f.id}</dd></div>
+                <div><dt>Role</dt><dd>{f.role}</dd></div>
+                {f.keySize ? <div><dt>Key size</dt><dd>{f.keySize} bits</dd></div> : null}
+                {f.curve ? <div><dt>Curve</dt><dd>{f.curve}</dd></div> : null}
+                {f.certificate ? <div><dt>Certificate</dt><dd>{f.certificate.subject} · issued by {f.certificate.issuer} · valid to {String(f.certificate.notAfter).slice(0, 10)}{f.certificate.signature ? ` · ${f.certificate.signature}` : ''}</dd></div> : null}
+                <div><dt>Detection</dt><dd>{f.method}</dd></div>
+                <div><dt>Evidence</dt><dd><code>{f.evidence}</code></dd></div>
+                <div><dt>Quantum status</dt><dd>{STATUS[f.status].note}</dd></div>
+              </dl>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  )
+}
+
+function Results({ result, onReset }) {
+  const [status, setStatus] = useState('action')
+  const [cls, setCls] = useState('all')
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(null)
+  const { findings } = result
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return findings
+      .filter((f) => status === 'all' || (status === 'action' ? ['weak', 'vulnerable', 'margin', 'review'].includes(f.status) : f.status === status))
+      .filter((f) => cls === 'all' || f.classification === cls)
+      .filter((f) => !needle || `${f.algorithm} ${f.detail} ${f.location} ${f.asset}`.toLowerCase().includes(needle))
+      .sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || STATUS[a.status].rank - STATUS[b.status].rank || a.location.localeCompare(b.location))
+  }, [findings, status, cls, q])
+
+  const report = () => buildReport({ kind: result.kind, target: result.target, findings, meta: result.meta })
+  const sorted = [...findings].sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || STATUS[a.status].rank - STATUS[b.status].rank)
+
+  return (
+    <section className="cmx-results" aria-live="polite">
+      <div className="cmx-results-head">
+        <div>
+          <p className="eyebrow">{result.kind === 'tls' ? 'ENDPOINT REPORT' : 'REPOSITORY REPORT'}</p>
+          <h2>{result.target}</h2>
+          <p className="cmx-meta">{result.note}</p>
+        </div>
+        <div className="cmx-actions">
+          <button type="button" className="secondary" onClick={() => downloadJson(report())}>Download JSON</button>
+          <button type="button" className="secondary" onClick={printPdf}>Save as PDF</button>
+          <button type="button" className="primary" onClick={onReset}>New scan</button>
+        </div>
+      </div>
+
+      <Summary findings={findings} />
+      {result.kind === 'tls' && <TlsOverview meta={result.meta} />}
+
+      {findings.length === 0 ? (
+        <p className="cmx-empty">No cryptographic assets were detected. That can mean the code delegates all cryptography to its platform, or that the files scanned did not include it.</p>
+      ) : (
+        <>
+          <div className="cmx-filters">
+            <div className="cmx-seg" role="group" aria-label="Filter by status">
+              {[['action', 'Needs attention'], ['all', 'All'], ...ORDER.map((k) => [k, STATUS[k].label])].map(([k, label]) => (
+                <button key={k} type="button" aria-pressed={status === k} onClick={() => { setStatus(k); setOpen(null) }}>{label}</button>
+              ))}
+            </div>
+            <div className="cmx-filter-row">
+              <select value={cls} onChange={(e) => setCls(e.target.value)} aria-label="Filter by classification">
+                <option value="all">Every classification</option>
+                {Object.entries(CLASS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+              <input type="search" placeholder="Search algorithm, file, host…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search findings" />
+            </div>
+          </div>
+
+          <div className="cmx-table-wrap">
+            <table className="cmx-table">
+              <thead>
+                <tr><th>Priority</th><th>Status</th><th>Algorithm</th><th>Asset</th><th>Location</th><th>Classification</th></tr>
+              </thead>
+              <tbody>
+                {shown.map((f) => <Row key={f.id} f={f} open={open === f.id} onToggle={() => setOpen(open === f.id ? null : f.id)} />)}
+              </tbody>
+            </table>
+            {shown.length === 0 && <p className="cmx-empty">Nothing matches these filters.</p>}
+          </div>
+        </>
+      )}
+
+      {/* print view: the whole inventory with recommendations */}
+      <table className="cmx-print">
+        <thead><tr><th>ID</th><th>Priority</th><th>Status</th><th>Algorithm</th><th>Location</th><th>Recommendation</th></tr></thead>
+        <tbody>
+          {sorted.map((f) => (
+            <tr key={f.id}><td>{f.id}</td><td>{f.priority}</td><td>{STATUS[f.status].label}</td><td>{f.algorithm}<br /><small>{f.detail}</small></td><td>{f.location}<br /><small>{CLASS[f.classification]} · {f.confidence}</small></td><td>{f.recommendation}</td></tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p className="cmx-disclaimer">{DISCLAIMER} Generated {new Date(result.at).toUTCString()}.</p>
+    </section>
+  )
+}
+
+function TlsForm({ onResult, busy, setBusy }) {
+  const [target, setTarget] = useState('')
+  const [consent, setConsent] = useState(false)
+  const [err, setErr] = useState('')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setErr('')
+    if (!consent) { setErr('Confirm you are authorised to scan this endpoint.'); return }
+    setBusy('Connecting and testing protocols, key exchange groups and cipher suites…')
+    try {
+      const res = await fetch('/api/cryptomap-tls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, consent }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(j.message || 'The scan could not be completed.')
+      onResult({
+        kind: 'tls', target: j.target, findings: j.findings, at: Date.now(),
+        note: `${j.address} · ${j.protocols.join(', ')} · ${(j.durationMs / 1000).toFixed(1)} s${j.cached ? ' · recent result' : ''}`,
+        meta: { address: j.address, protocols: j.protocols, groups: j.groups, suites: j.suites, certificates: j.certificates, trusted: j.trusted, scannedAt: j.scannedAt },
+      })
+    } catch (e2) {
+      setErr(e2.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return (
+    <form className="cmx-form" onSubmit={submit} noValidate>
+      <label htmlFor="cmx-target">Domain or HTTPS endpoint</label>
+      <div className="cmx-inline">
+        <input id="cmx-target" type="text" inputMode="url" autoComplete="off" spellCheck="false" placeholder="example.com or api.example.com:8443" value={target} onChange={(e) => setTarget(e.target.value)} disabled={!!busy} required />
+        <button type="submit" className="primary" disabled={!!busy || !target.trim()}>Scan endpoint</button>
+      </div>
+      <label className="cmx-check">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} disabled={!!busy} />
+        <span>I own this endpoint or am authorised to scan it. The scan is read-only: standard TLS handshakes, no requests to the application.</span>
+      </label>
+      {err && <p className="cmx-err" role="alert">{err}</p>}
+    </form>
+  )
+}
+
+function CodeForm({ onResult, busy, setBusy }) {
+  const [repo, setRepo] = useState('')
+  const [err, setErr] = useState('')
+  const [drag, setDrag] = useState(false)
+  const ctrl = useRef(null)
+  const zipRef = useRef(null)
+  const dirRef = useRef(null)
+
+  const run = async (label, getFiles) => {
+    setErr('')
+    ctrl.current = new AbortController()
+    setBusy('Reading files…')
+    try {
+      const src = await getFiles(ctrl.current.signal)
+      const files = src.files || src
+      resetIds()
+      const { findings, stats } = await scanFiles(files, {
+        signal: ctrl.current.signal,
+        onProgress: (p) => setBusy(`Scanned ${p.scanned} of ${p.total} files · ${p.found} findings`),
+      })
+      if (ctrl.current.signal.aborted) return
+      const extra = src.truncated ? ` · first ${GITHUB_LIMIT} candidate files` : ''
+      onResult({
+        kind: 'repository', target: src.repo ? `${src.repo}@${src.ref}` : label, findings, at: Date.now(),
+        note: `${stats.scanned} files scanned of ${stats.files}${extra} · read in your browser, nothing uploaded`,
+        meta: { ...stats, ...(src.repo ? { repository: src.repo, ref: src.ref, commit: src.commit } : {}) },
+      })
+    } catch (e) {
+      if (e.name !== 'AbortError') setErr(e.message || 'The files could not be read.')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const fromZip = (file) => file && run(file.name, () => filesFromZip(file))
+  const fromDir = (list) => list?.length && run(list[0].webkitRelativePath?.split('/')[0] || 'folder', async () => filesFromList(list))
+  const onDrop = (e) => {
+    e.preventDefault()
+    setDrag(false)
+    const list = e.dataTransfer.files
+    if (list.length === 1 && /\.zip$/i.test(list[0].name)) fromZip(list[0])
+    else if (list.length) run(`${list.length} files`, async () => filesFromList(list))
+  }
+
+  return (
+    <div className="cmx-form">
+      <form onSubmit={(e) => { e.preventDefault(); run(repo, (signal) => filesFromGitHub(repo, { signal })) }} noValidate>
+        <label htmlFor="cmx-repo">Public GitHub repository</label>
+        <div className="cmx-inline">
+          <input id="cmx-repo" type="text" autoComplete="off" spellCheck="false" placeholder="github.com/owner/repository" value={repo} onChange={(e) => setRepo(e.target.value)} disabled={!!busy} />
+          <button type="submit" className="primary" disabled={!!busy || !repo.trim()}>Scan repository</button>
+        </div>
+      </form>
+
+      <div
+        className={`cmx-drop${drag ? ' over' : ''}`}
+        onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={onDrop}
+      >
+        <p><b>Private code?</b> Drop a ZIP archive or files here, or choose them. Everything is read inside this browser tab and nothing leaves your machine.</p>
+        <div className="cmx-inline">
+          <button type="button" className="secondary" disabled={!!busy} onClick={() => zipRef.current?.click()}>Choose ZIP</button>
+          <button type="button" className="secondary" disabled={!!busy} onClick={() => dirRef.current?.click()}>Choose folder</button>
+          {busy && <button type="button" className="secondary" onClick={() => ctrl.current?.abort()}>Stop</button>}
+        </div>
+        <input ref={zipRef} type="file" accept=".zip,application/zip" hidden onChange={(e) => { fromZip(e.target.files[0]); e.target.value = '' }} />
+        <input ref={dirRef} type="file" webkitdirectory="" directory="" multiple hidden onChange={(e) => { fromDir(e.target.files); e.target.value = '' }} />
+      </div>
+      {err && <p className="cmx-err" role="alert">{err}</p>}
+    </div>
+  )
+}
+
+export default function CryptoMap() {
+  const [tab, setTab] = useState('tls')
+  const [busy, setBusy] = useState('')
+  const [result, setResult] = useState(null)
+  const top = useRef(null)
+
+  const onResult = (r) => {
+    setResult(r)
+    requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
+
+  return (
+    <div className="cmx">
+      <section className="cmx-hero">
+        <p className="eyebrow">KOTTACKAL CRYPTOMAP · FREE</p>
+        <h1>Find the cryptography <em>a quantum computer could break.</em></h1>
+        <p className="cmx-lede">
+          Scan a website or a code repository. CryptoMap lists every certificate, key, algorithm and
+          TLS setting it finds, rates each one for quantum readiness against the NIST post-quantum
+          standards, and tells you what to migrate first.
+        </p>
+        <ul className="cmx-promises">
+          <li><b>Code stays with you</b>Repositories are read in your browser, never uploaded</li>
+          <li><b>Keys stay secret</b>Private key material is detected, never read out or sent</li>
+          <li><b>Read-only</b>Endpoint scans are standard TLS handshakes, nothing more</li>
+        </ul>
+      </section>
+
+      <div ref={top} className="cmx-anchor" />
+      {result ? (
+        <Results result={result} onReset={() => setResult(null)} />
+      ) : (
+        <section className="cmx-scan">
+          <div className="cmx-tabs" role="tablist" aria-label="What to scan">
+            <button type="button" role="tab" aria-selected={tab === 'tls'} onClick={() => setTab('tls')} disabled={!!busy}>Website or API</button>
+            <button type="button" role="tab" aria-selected={tab === 'code'} onClick={() => setTab('code')} disabled={!!busy}>Code repository</button>
+          </div>
+          <div role="tabpanel">
+            {tab === 'tls' ? <TlsForm onResult={onResult} busy={busy} setBusy={setBusy} /> : <CodeForm onResult={onResult} busy={busy} setBusy={setBusy} />}
+          </div>
+          {busy && <p className="cmx-busy" role="status"><span className="cmx-spin" />{busy}</p>}
+        </section>
+      )}
+
+      <section className="cmx-how">
+        <div>
+          <p className="eyebrow">WHAT IT LOOKS FOR</p>
+          <ul>
+            <li><b>Certificates and keys</b>RSA, ECC, EdDSA and post-quantum keys in PEM, SSH and certificate files, with sizes and curves</li>
+            <li><b>Algorithms in code</b>RSA, ECDSA, ECDH, DH, AES, 3DES, RC4, MD5, SHA-1, ML-KEM, ML-DSA and SLH-DSA calls across common languages</li>
+            <li><b>TLS settings</b>Protocol versions, cipher suites, disabled certificate checks and post-quantum groups in code and server config</li>
+            <li><b>Libraries</b>Cryptographic dependencies in npm, PyPI, Go, Cargo, Maven, RubyGems, Composer and NuGet manifests</li>
+          </ul>
+        </div>
+        <div>
+          <p className="eyebrow">HOW FINDINGS ARE RATED</p>
+          <ul className="cmx-rating">
+            {ORDER.map((k) => <li key={k} className={`st-${k}`}><span /><b>{STATUS[k].label}</b>{STATUS[k].note}</li>)}
+          </ul>
+          <p className="cmx-small">Each finding is marked as confirmed use, potential use, a dependency or unclassified. A library being present is never taken as proof that an algorithm is used.</p>
+        </div>
+      </section>
+    </div>
+  )
+}
