@@ -72,10 +72,13 @@ export const ALGORITHMS = {
 }
 
 /* priority from status and how sure we are */
-export function priority(status, cls, algo) {
+export function priority(status, cls, algo, asset = '') {
   if (status === 'weak') return cls === 'potential' ? 'Medium' : 'High'
   if (status === 'vulnerable') {
-    const keyEx = ['ECDH', 'X25519', 'DH', 'RSA'].includes(algo)
+    // key exchange and encryption are urgent (recorded traffic can be decrypted later);
+    // a certificate or signature key only signs, so it is not
+    const signOnly = /certificate|signature|ssh public key/i.test(asset)
+    const keyEx = ['ECDH', 'X25519', 'DH', 'RSA'].includes(algo) && !signOnly
     if (cls === 'confirmed') return keyEx ? 'High' : 'Medium'
     return 'Low'
   }
@@ -154,7 +157,7 @@ export function finding({ source, location, asset, algo, detail = '', keySize, c
     classification: cls,
     confidence,
     status: st,
-    priority: priority(st, cls, algo),
+    priority: priority(st, cls, algo, asset),
     recommendation: fix || a.fix,
   }
 }
