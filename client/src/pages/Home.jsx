@@ -7,7 +7,7 @@ import HeroCarousel from '../components/HeroCarousel.jsx'
 import PartnerMarquee from '../components/PartnerMarquee.jsx'
 import ProductShowcase from '../components/ProductShowcase.jsx'
 import TrustQBand from '../components/TrustQBand.jsx'
-import CryptoMapBand from '../components/CryptoMapBand.jsx'
+import CryptoScanBand from '../components/CryptoScanBand.jsx'
 import TeamGrid from '../components/TeamGrid.jsx'
 import BlogCard from '../components/BlogCard.jsx'
 import EvidenceFlow from '../components/EvidenceFlow.jsx'
@@ -50,7 +50,7 @@ export default function Home() {
       </section>
 
       <TrustQBand />
-      <CryptoMapBand goTo={goTo} />
+      <CryptoScanBand goTo={goTo} />
 
       <section id="why" className="why">
         <div className="why-intro">

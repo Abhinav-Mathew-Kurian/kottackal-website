@@ -30,20 +30,20 @@ const STEPS = [
   ['Prepare', 'Delivers an evidence-linked inventory with migration steps, as a dashboard, PDF or JSON.'],
 ]
 
-/* CryptoMap: free cryptographic discovery and post-quantum readiness scanning. */
-export default function CryptoMapBand({ goTo }) {
+/* CryptoScan: free cryptographic discovery and post-quantum readiness scanning. */
+export default function CryptoScanBand({ goTo }) {
   const [pick, setPick] = useState(0)
   const a = ALGOS[pick]
 
   return (
-    <section id="cryptomap" className="tq cm">
+    <section id="cryptoscan" className="tq cm">
       <div className="tq-grid">
         <div className="tq-copy">
           <p className="eyebrow">FREE TOOL · POST-QUANTUM READINESS</p>
-          <h2>CryptoMap finds the encryption <span className="grad">a quantum computer could break.</span></h2>
+          <h2>CryptoScan finds the encryption <span className="grad">a quantum computer could break.</span></h2>
           <p className="tq-lede">
             Most organisations do not know where RSA and elliptic-curve keys sit in their code and
-            servers. CryptoMap maps every certificate, key and algorithm in use, marks what is
+            servers. CryptoScan maps every certificate, key and algorithm in use, marks what is
             quantum-vulnerable, and shows how to move to post-quantum cryptography.
           </p>
 
@@ -57,7 +57,7 @@ export default function CryptoMapBand({ goTo }) {
           </dl>
 
           <div className="btn-row">
-            <Link className="primary" to="/cryptomap">Run a free scan <ArrowIcon /></Link>
+            <Link className="primary" to="/cryptoscan">Run a free scan <ArrowIcon /></Link>
             <button type="button" className="secondary" onClick={() => goTo?.('contact')}>Talk to us about migration</button>
           </div>
         </div>

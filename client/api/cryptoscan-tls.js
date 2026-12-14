@@ -1,6 +1,6 @@
 /*
-  POST /api/cryptomap-tls  { target, consent: true }
-  CryptoMap's hosted website scan: TLS handshakes plus passive web checks (headers, cookies,
+  POST /api/cryptoscan-tls  { target, consent: true }
+  CryptoScan's hosted website scan: TLS handshakes plus passive web checks (headers, cookies,
   redirects, DNS, certificate-log subdomains, front-end libraries, security.txt). Runs as a Vercel function in production and is
   mounted by server/index.js in development.
 
@@ -8,8 +8,8 @@
   public addresses only (resolved once and pinned), a per-IP limit, a per-target cooldown
   with a short result cache, and a hard time budget. Nothing about the scan is stored.
 */
-import { scanEndpoint, parseTarget } from '../src/cryptomap/tlsScan.node.js'
-import { scanWeb } from '../src/cryptomap/webScan.node.js'
+import { scanEndpoint, parseTarget } from '../src/cryptoscan/tlsScan.node.js'
+import { scanWeb } from '../src/cryptoscan/webScan.node.js'
 
 const WINDOW_MS = 10 * 60_000
 const PER_IP = 8
@@ -44,7 +44,7 @@ function sameOrigin(req) {
 const MESSAGES = {
   invalid: 'Enter a public domain name, such as example.com.',
   port: 'Only HTTPS ports are scanned (443, 8443, 4443, 4433, 9443, 10443).',
-  private: 'That address is private or reserved. CryptoMap only scans public endpoints.',
+  private: 'That address is private or reserved. CryptoScan only scans public endpoints.',
   dns: 'That name does not resolve.',
   timeout: 'The endpoint did not answer in time.',
   connect: 'No TLS handshake was possible with that endpoint.',

@@ -1,10 +1,10 @@
-/* CryptoMap report: the inventory as JSON, and the page's print view as PDF */
+/* CryptoScan report: the inventory as JSON, and the page's print view as PDF */
 import { STATUS, CLASS, summarise, DISCLAIMER } from './rules.js'
 import { gradesFor } from './grade.js'
 
 export function buildReport({ kind, target, findings, meta = {} }) {
   return {
-    tool: 'Kottackal CryptoMap',
+    tool: 'Kottackal CryptoScan',
     version: '1.0',
     generatedAt: new Date().toISOString(),
     scan: { kind, target, ...meta },
@@ -23,7 +23,7 @@ export function downloadJson(report) {
   const a = document.createElement('a')
   const safe = String(report.scan.target || 'scan').replace(/[^a-z0-9.-]+/gi, '-').slice(0, 60)
   a.href = URL.createObjectURL(blob)
-  a.download = `cryptomap-${safe}-${report.generatedAt.slice(0, 10)}.json`
+  a.download = `cryptoscan-${safe}-${report.generatedAt.slice(0, 10)}.json`
   document.body.appendChild(a)
   a.click()
   a.remove()

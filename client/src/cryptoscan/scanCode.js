@@ -1,5 +1,5 @@
 /*
-  CryptoMap repository scanner. Pure functions: give it a file path and its text, get findings
+  CryptoScan repository scanner. Pure functions: give it a file path and its text, get findings
   back. Runs in the browser (code never leaves the visitor's machine) and in the CLI.
 */
 import { finding, rsaAlgo } from './rules.js'

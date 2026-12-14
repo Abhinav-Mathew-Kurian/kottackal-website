@@ -77,7 +77,7 @@
       ]
     },
     {
-      "source": "/api/cryptomap-badge",
+      "source": "/api/cryptoscan-badge",
       "headers": [
         {
           "key": "Cross-Origin-Resource-Policy",
@@ -91,10 +91,10 @@
     }
   ],
   "functions": {
-    "api/cryptomap-tls.js": {
+    "api/cryptoscan-tls.js": {
       "maxDuration": 30
     },
-    "api/cryptomap-badge.js": {
+    "api/cryptoscan-badge.js": {
       "maxDuration": 30
     }
   }

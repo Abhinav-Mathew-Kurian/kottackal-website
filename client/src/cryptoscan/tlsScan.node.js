@@ -1,5 +1,5 @@
 /*
-  CryptoMap TLS endpoint scanner (Node only: used by /api/cryptomap-tls and the CLI).
+  CryptoScan TLS endpoint scanner (Node only: used by /api/cryptoscan-tls and the CLI).
   Non-invasive: ordinary TLS handshakes, closed as soon as they complete. No HTTP requests.
 
   SSRF guard: the name is resolved once, every address must be public, and every handshake

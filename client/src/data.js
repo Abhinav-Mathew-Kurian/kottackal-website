@@ -72,7 +72,7 @@ export const OFFICES = [
 export const NAV = [
   { label: 'Home', type: 'section', id: 'home' },
   { label: 'Products', type: 'section', id: 'products' },
-  { label: 'CryptoMap', type: 'route', path: '/cryptomap' },
+  { label: 'CryptoScan', type: 'route', path: '/cryptoscan' },
   { label: 'About', type: 'route', path: '/about' },
   { label: 'Blog', type: 'route', path: '/blog' },
   { label: 'Contact', type: 'section', id: 'contact' },

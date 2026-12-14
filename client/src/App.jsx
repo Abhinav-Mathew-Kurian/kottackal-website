@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -11,20 +11,25 @@ const loadProduct = () => import('./pages/ProductDetail.jsx')
 const loadAbout = () => import('./pages/About.jsx')
 const loadBlog = () => import('./pages/Blog.jsx')
 const loadPost = () => import('./pages/BlogPost.jsx')
-const loadCryptoMap = () => import('./pages/CryptoMap.jsx')
+const loadCryptoScan = () => import('./pages/CryptoScan.jsx')
 const ProductDetail = lazy(loadProduct)
 const About = lazy(loadAbout)
 const Blog = lazy(loadBlog)
 const BlogPost = lazy(loadPost)
-const CryptoMap = lazy(loadCryptoMap)
+const CryptoScan = lazy(loadCryptoScan)
 
 function usePrefetchPages() {
   useEffect(() => {
-    const run = () => { loadProduct(); loadAbout(); loadBlog(); loadPost(); loadCryptoMap() }
+    const run = () => { loadProduct(); loadAbout(); loadBlog(); loadPost(); loadCryptoScan() }
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500))
     const id = idle(run, { timeout: 4000 })
     return () => (window.cancelIdleCallback || clearTimeout)(id)
   }, [])
+}
+
+function OldName() {
+  const { pathname, search, hash } = useLocation()
+  return <Navigate replace to={`${pathname.replace('/cryptomap', '/cryptoscan')}${search}${hash}`} />
 }
 
 function ScrollToTop() {
@@ -60,8 +65,11 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
-            <Route path="/cryptomap" element={<CryptoMap />} />
-            <Route path="/cryptomap/r" element={<CryptoMap />} />
+            <Route path="/cryptoscan" element={<CryptoScan />} />
+            <Route path="/cryptoscan/r" element={<CryptoScan />} />
+            {/* the tool's old name: keep earlier links working */}
+            <Route path="/cryptomap" element={<OldName />} />
+            <Route path="/cryptomap/r" element={<OldName />} />
           </Routes>
           </Suspense>
         </motion.main>

@@ -1,5 +1,5 @@
 /*
-  CryptoMap classification rules: what each algorithm means for quantum readiness, and what
+  CryptoScan classification rules: what each algorithm means for quantum readiness, and what
   to do about it. Shared by the browser code scanner, the TLS endpoint scanner and the CLI.
   Aligned with NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA).
 */
@@ -179,4 +179,4 @@ export function summarise(findings) {
 }
 
 export const DISCLAIMER =
-  'CryptoMap findings are indicative. They come from pattern detection, certificate parsing, non-invasive TLS handshakes and passive checks of public pages and DNS, and do not replace a comprehensive security audit.'
+  'CryptoScan findings are indicative. They come from pattern detection, certificate parsing, non-invasive TLS handshakes and passive checks of public pages and DNS, and do not replace a comprehensive security audit.'

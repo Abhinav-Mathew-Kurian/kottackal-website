@@ -1,5 +1,5 @@
 /*
-  Shareable CryptoMap reports. The report itself travels inside the link's #fragment,
+  Shareable CryptoScan reports. The report itself travels inside the link's #fragment,
   compressed; browsers never send the fragment to a server, so nothing is stored by us.
   Each link carries an expiry 30 days after the scan.
 */
@@ -69,7 +69,7 @@ export async function encodeReport(result) {
 export async function decodeReport(hash) {
   const json = new TextDecoder().decode(await pipe(unb64url(hash), new DecompressionStream('deflate-raw')))
   const p = JSON.parse(json)
-  if (p.v !== 1 || !Array.isArray(p.f)) throw new Error('This link is not a CryptoMap report.')
+  if (p.v !== 1 || !Array.isArray(p.f)) throw new Error('This link is not a CryptoScan report.')
   return {
     kind: p.k, target: p.t, note: p.n, at: p.at, exp: p.exp, meta: p.m || {},
     findings: p.f.map(unpack), summary: p.summary, grades: p.grades || (p.grade ? [{ title: 'Post-quantum readiness', ...p.grade }] : null), total: p.total, shown: p.shown,

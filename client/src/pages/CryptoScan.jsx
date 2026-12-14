@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { STATUS, CLASS, summarise, DISCLAIMER, resetIds } from '../cryptomap/rules.js'
-import { scanFiles } from '../cryptomap/scanCode.js'
-import { filesFromZip, filesFromList, filesFromGitHub, GITHUB_LIMIT } from '../cryptomap/sources.js'
-import { buildReport, downloadJson, printPdf } from '../cryptomap/report.js'
-import { gradesFor, GRADE_COLOR } from '../cryptomap/grade.js'
-import { encodeReport, decodeReport, SHARE_DAYS } from '../cryptomap/share.js'
+import { STATUS, CLASS, summarise, DISCLAIMER, resetIds } from '../cryptoscan/rules.js'
+import { scanFiles } from '../cryptoscan/scanCode.js'
+import { filesFromZip, filesFromList, filesFromGitHub, GITHUB_LIMIT } from '../cryptoscan/sources.js'
+import { buildReport, downloadJson, printPdf } from '../cryptoscan/report.js'
+import { gradesFor, GRADE_COLOR } from '../cryptoscan/grade.js'
+import { encodeReport, decodeReport, SHARE_DAYS } from '../cryptoscan/share.js'
 
 const ORDER = Object.keys(STATUS)
 const PRIO = { High: 0, Medium: 1, Low: 2, None: 3 }
@@ -52,8 +52,8 @@ function GradePanel({ grade }) {
 function BadgePanel({ host }) {
   const [copied, setCopied] = useState(false)
   const origin = window.location.origin
-  const src = `${origin}/api/cryptomap-badge?host=${encodeURIComponent(host)}`
-  const html = `<a href="${origin}/cryptomap?scan=${encodeURIComponent(host)}"><img src="${src}" alt="CryptoMap post-quantum readiness grade for ${host}" height="22"></a>`
+  const src = `${origin}/api/cryptoscan-badge?host=${encodeURIComponent(host)}`
+  const html = `<a href="${origin}/cryptoscan?scan=${encodeURIComponent(host)}"><img src="${src}" alt="CryptoScan post-quantum readiness grade for ${host}" height="22"></a>`
   const copy = async () => { try { await navigator.clipboard.writeText(html); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ } }
   return (
     <div className="cmx-badge-panel">
@@ -61,7 +61,7 @@ function BadgePanel({ host }) {
         <p className="cmx-grade-title">Show your grade</p>
         <p className="cmx-small">A live badge for your own site. It re-checks the endpoint daily, so it always shows the current grade.</p>
       </div>
-      <img src={src} alt={`CryptoMap grade badge for ${host}`} height="22" />
+      <img src={src} alt={`CryptoScan grade badge for ${host}`} height="22" />
       <div className="cmx-code-row">
         <code>{html}</code>
         <button type="button" className="secondary" onClick={copy}>{copied ? 'Copied' : 'Copy HTML'}</button>
@@ -142,7 +142,7 @@ function Results({ result, onReset, shared }) {
     setShare('Preparing link…')
     try {
       const { hash, shown, total } = await encodeReport(result)
-      const url = `${window.location.origin}/cryptomap/r#${hash}`
+      const url = `${window.location.origin}/cryptoscan/r#${hash}`
       await navigator.clipboard.writeText(url).catch(() => {})
       setShare(shown < total ? `Link copied. It holds the ${shown} highest-priority of ${total} findings and expires in ${SHARE_DAYS} days.` : `Link copied. It expires in ${SHARE_DAYS} days.`)
       setShareUrl(url)
@@ -164,7 +164,7 @@ function Results({ result, onReset, shared }) {
           {!shared && <button type="button" className="secondary" onClick={makeLink}>Share link</button>}
           <button type="button" className="secondary" onClick={() => downloadJson(report())}>Download JSON</button>
           <button type="button" className="secondary" onClick={printPdf}>Save as PDF</button>
-          {shared ? <Link className="primary" to="/cryptomap">Run your own scan</Link> : <button type="button" className="primary" onClick={onReset}>New scan</button>}
+          {shared ? <Link className="primary" to="/cryptoscan">Run your own scan</Link> : <button type="button" className="primary" onClick={onReset}>New scan</button>}
         </div>
       </div>
 
@@ -239,7 +239,7 @@ function TlsForm({ onResult, busy, setBusy, initial = '' }) {
     if (!consent) { setErr('Confirm you are authorised to scan this endpoint.'); return }
     setBusy('Testing TLS, key exchange and cipher suites, then headers, cookies, DNS and public certificate logs…')
     try {
-      const res = await fetch('/api/cryptomap-tls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, consent }) })
+      const res = await fetch('/api/cryptoscan-tls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, consent }) })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(j.message || 'The scan could not be completed.')
       onResult({
@@ -344,7 +344,7 @@ function CodeForm({ onResult, busy, setBusy }) {
   )
 }
 
-export default function CryptoMap() {
+export default function CryptoScan() {
   const [tab, setTab] = useState('tls')
   const [busy, setBusy] = useState('')
   const [result, setResult] = useState(null)
@@ -352,7 +352,7 @@ export default function CryptoMap() {
   const top = useRef(null)
   const location = useLocation()
   const prefill = new URLSearchParams(location.search).get('scan') || ''
-  const sharedView = location.pathname.replace(/\/$/, '') === '/cryptomap/r'
+  const sharedView = location.pathname.replace(/\/$/, '') === '/cryptoscan/r'
 
   useEffect(() => {
     if (!sharedView) { setShared(null); return }
@@ -371,10 +371,10 @@ export default function CryptoMap() {
   return (
     <div className="cmx">
       <section className="cmx-hero">
-        <p className="eyebrow">KOTTACKAL CRYPTOMAP · FREE</p>
+        <p className="eyebrow">KOTTACKAL CRYPTOSCAN · FREE</p>
         <h1>Find the cryptography <em>a quantum computer could break.</em></h1>
         <p className="cmx-lede">
-          Scan a website or a code repository. CryptoMap lists every certificate, key, algorithm and
+          Scan a website or a code repository. CryptoScan lists every certificate, key, algorithm and
           TLS setting it finds, rates each one for quantum readiness against the NIST post-quantum
           standards, and tells you what to migrate first.
         </p>
@@ -388,7 +388,7 @@ export default function CryptoMap() {
       <div ref={top} className="cmx-anchor" />
       {sharedView ? (
         shared?.error ? (
-          <section className="cmx-scan"><p className="cmx-err">{shared.error}</p><p><Link className="primary" to="/cryptomap">Run a scan</Link></p></section>
+          <section className="cmx-scan"><p className="cmx-err">{shared.error}</p><p><Link className="primary" to="/cryptoscan">Run a scan</Link></p></section>
         ) : shared ? <Results result={shared} shared /> : <p className="cmx-busy"><span className="cmx-spin" />Opening report…</p>
       ) : result ? (
         <Results result={result} onReset={() => setResult(null)} />

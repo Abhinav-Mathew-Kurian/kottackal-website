@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /*
-  Kottackal CryptoMap, local scanner. Source code never leaves this machine.
+  Kottackal CryptoScan, local scanner. Source code never leaves this machine.
 
-    node tools/cryptomap/cryptomap.mjs <folder>            scan a repository or folder
-    node tools/cryptomap/cryptomap.mjs --tls example.com   inspect a public TLS endpoint
+    node tools/cryptoscan/cryptoscan.mjs <folder>            scan a repository or folder
+    node tools/cryptoscan/cryptoscan.mjs --tls example.com   inspect a public TLS endpoint
     options: --json report.json   write the full inventory
              --all                list every finding, not only those needing action
 */
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { scanFiles } from '../../client/src/cryptomap/scanCode.js'
-import { STATUS, summarise, DISCLAIMER } from '../../client/src/cryptomap/rules.js'
-import { buildReport } from '../../client/src/cryptomap/report.js'
+import { scanFiles } from '../../client/src/cryptoscan/scanCode.js'
+import { STATUS, summarise, DISCLAIMER } from '../../client/src/cryptoscan/rules.js'
+import { buildReport } from '../../client/src/cryptoscan/report.js'
 
 const args = process.argv.slice(2)
 const flag = (n) => { const i = args.indexOf(n); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v ?? '' }
@@ -22,7 +22,7 @@ const showAll = has('--all')
 const dir = args[0]
 
 if (!tlsTarget && !dir) {
-  console.log('usage: cryptomap <folder> | --tls <host[:port]>  [--json out.json] [--all]')
+  console.log('usage: cryptoscan <folder> | --tls <host[:port]>  [--json out.json] [--all]')
   process.exit(1)
 }
 
@@ -51,11 +51,11 @@ const paint = (st, s) => (tty ? `${C[st]}${s}\x1b[0m` : s)
 
 let report
 if (tlsTarget) {
-  const { scanEndpoint } = await import('../../client/src/cryptomap/tlsScan.node.js')
-  const { scanWeb } = await import('../../client/src/cryptomap/webScan.node.js')
+  const { scanEndpoint } = await import('../../client/src/cryptoscan/tlsScan.node.js')
+  const { scanWeb } = await import('../../client/src/cryptoscan/webScan.node.js')
   const [r, w] = await Promise.all([scanEndpoint(tlsTarget), scanWeb(tlsTarget).catch(() => ({ error: 'web' }))])
   if (!r.error && w.findings) r.findings.push(...w.findings)
-  if (r.error) { console.error(`cryptomap: ${r.error}${r.detail ? ` (${r.detail})` : ''}`); process.exit(2) }
+  if (r.error) { console.error(`cryptoscan: ${r.error}${r.detail ? ` (${r.detail})` : ''}`); process.exit(2) }
   console.log(`\n${r.target}  ${r.address}  ${r.protocols.join(', ')}  trusted: ${r.trusted ? 'yes' : 'no'}`)
   console.log(`groups: ${r.groups.filter((g) => g.supported).map((g) => g.group).join(', ') || 'none'}`)
   report = buildReport({ kind: 'tls', target: r.target, findings: r.findings, meta: { address: r.address, protocols: r.protocols, groups: r.groups, suites: r.suites, certificates: r.certificates } })

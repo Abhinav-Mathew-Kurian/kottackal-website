@@ -1,12 +1,12 @@
 /*
-  GET /api/cryptomap-badge?host=example.com
-  A live CryptoMap post-quantum readiness badge for a public HTTPS endpoint, as SVG, for
+  GET /api/cryptoscan-badge?host=example.com
+  A live CryptoScan post-quantum readiness badge for a public HTTPS endpoint, as SVG, for
   embedding on the endpoint owner's own pages. The grade comes from a fresh read-only TLS scan,
   cached for a day here and at the CDN, so a badge always reflects the endpoint as it is.
   Same safeguards as the scan API: public addresses only, HTTPS ports only, per-IP limit.
 */
-import { scanEndpoint, parseTarget } from '../src/cryptomap/tlsScan.node.js'
-import { gradeTls, badgeSvg } from '../src/cryptomap/grade.js'
+import { scanEndpoint, parseTarget } from '../src/cryptoscan/tlsScan.node.js'
+import { gradeTls, badgeSvg } from '../src/cryptoscan/grade.js'
 
 const DAY = 86_400_000
 const cache = new Map()

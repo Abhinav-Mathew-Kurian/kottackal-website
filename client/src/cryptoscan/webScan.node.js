@@ -1,5 +1,5 @@
 /*
-  CryptoMap passive web security checks (Node only: /api/cryptomap-web and the CLI).
+  CryptoScan passive web security checks (Node only: /api/cryptoscan-web and the CLI).
   Reads only what the site shows every visitor: the home page, its response headers and
   cookies, /.well-known/security.txt, the site's own script files, public DNS records and
   public certificate-transparency logs. No attack payloads, no probing for hidden files.
@@ -14,7 +14,7 @@ import net from 'node:net'
 import { finding } from './rules.js'
 import { parseTarget, resolvePublic } from './tlsScan.node.js'
 
-const UA = 'KottackalCryptoMap/1.0 (+passive security check)'
+const UA = 'KottackalCryptoScan/1.0 (+passive security check)'
 const MAX_BODY = 1_500_000
 
 /* one GET to a pinned public address; never follows redirects itself */

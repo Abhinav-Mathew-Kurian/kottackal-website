@@ -1,5 +1,5 @@
 /*
-  CryptoMap post-quantum readiness grade, A+ to F, with the reasons behind it.
+  CryptoScan post-quantum readiness grade, A+ to F, with the reasons behind it.
   Endpoint grades reward post-quantum key exchange and penalise legacy protocols and suites;
   without post-quantum key exchange an endpoint cannot score above B.
   Repository grades weigh confirmed weak and quantum-vulnerable use, and credit post-quantum use.
@@ -94,7 +94,7 @@ export function gradesFor(kind, findings) {
 /* the embeddable badge, as SVG text */
 export function badgeSvg(grade, label = 'PQ readiness') {
   const color = GRADE_COLOR[grade] || '#7a7a7a'
-  const left = 'CryptoMap'
+  const left = 'CryptoScan'
   const right = `${label} ${grade}`
   const lw = 74
   const rw = Math.round(right.length * 6.6) + 16
