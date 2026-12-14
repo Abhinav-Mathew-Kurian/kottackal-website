@@ -12,6 +12,7 @@ export const STATUS = {
   review: { label: 'Review', short: 'Review', rank: 3, note: 'Needs a closer look to decide.' },
   resistant: { label: 'Quantum-resistant', short: 'Resistant', rank: 4, note: 'Generally considered resistant to known quantum attacks.' },
   pqc: { label: 'Post-quantum', short: 'PQC', rank: 5, note: 'A NIST post-quantum standard.' },
+  pass: { label: 'Passed', short: 'Passed', rank: 6, note: 'This check passed.' },
 }
 
 export const CLASS = {
@@ -68,6 +69,7 @@ export const ALGORITHMS = {
   'Private-key': { name: 'Private key in source', role: 'Key material', status: 'weak', fix: 'Remove from the repository and history, rotate the key, and keep keys in a secrets manager.' },
   Library: { name: 'Cryptographic library', role: 'Dependency', status: 'review', fix: 'A library being present does not prove an algorithm is used. Check which algorithms your code calls.' },
   'Library-pqc': { name: 'Post-quantum capable library', role: 'Dependency', status: 'pqc', fix: 'Offers post-quantum algorithms. Confirm they are the final FIPS versions and actually enabled.' },
+  Web: { name: 'Web security check', role: 'Web security', status: 'review', fix: 'Review this setting.' },
   'Library-dead': { name: 'Unmaintained crypto library', role: 'Dependency', status: 'weak', fix: 'Replace with a maintained library.' },
 }
 
@@ -83,6 +85,7 @@ export function priority(status, cls, algo, asset = '') {
     return 'Low'
   }
   if (status === 'margin' || status === 'review') return 'Low'
+  if (status === 'pass') return 'None'
   return 'None'
 }
 
@@ -136,7 +139,7 @@ export const SIG_OID = {
 
 /* build a finding in the inventory format every scanner shares */
 let seq = 0
-export function finding({ source, location, asset, algo, detail = '', keySize, curve, cert, evidence = '', method, cls = 'confirmed', confidence = 'High', status, fix }) {
+export function finding({ source, location, asset, algo, detail = '', keySize, curve, cert, evidence = '', method, cls = 'confirmed', confidence = 'High', status, fix, name, role }) {
   const a = ALGORITHMS[algo] || ALGORITHMS.Library
   const st = status || a.status
   seq += 1
@@ -145,10 +148,10 @@ export function finding({ source, location, asset, algo, detail = '', keySize, c
     source,
     location,
     asset,
-    algorithm: a.name,
+    algorithm: name || a.name,
     algo,
     detail,
-    role: a.role,
+    role: role || a.role,
     keySize: keySize ?? null,
     curve: curve ?? null,
     certificate: cert ?? null,
@@ -176,4 +179,4 @@ export function summarise(findings) {
 }
 
 export const DISCLAIMER =
-  'CryptoMap findings are indicative. They come from pattern detection, certificate parsing and non-invasive TLS handshakes, and do not replace a comprehensive security audit.'
+  'CryptoMap findings are indicative. They come from pattern detection, certificate parsing, non-invasive TLS handshakes and passive checks of public pages and DNS, and do not replace a comprehensive security audit.'

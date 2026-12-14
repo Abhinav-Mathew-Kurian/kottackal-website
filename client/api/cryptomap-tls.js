@@ -1,6 +1,7 @@
 /*
   POST /api/cryptomap-tls  { target, consent: true }
-  CryptoMap's hosted TLS endpoint scan. Runs as a Vercel function in production and is
+  CryptoMap's hosted website scan: TLS handshakes plus passive web checks (headers, cookies,
+  redirects, DNS, certificate-log subdomains, front-end libraries, security.txt). Runs as a Vercel function in production and is
   mounted by server/index.js in development.
 
   Safeguards: same-origin only, JSON only, explicit authorisation flag, HTTPS ports only,
@@ -8,6 +9,7 @@
   with a short result cache, and a hard time budget. Nothing about the scan is stored.
 */
 import { scanEndpoint, parseTarget } from '../src/cryptomap/tlsScan.node.js'
+import { scanWeb } from '../src/cryptomap/webScan.node.js'
 
 const WINDOW_MS = 10 * 60_000
 const PER_IP = 8
@@ -73,7 +75,14 @@ export default async function handler(req, res) {
   // one scan per target at a time: concurrent requests share it
   let job = running.get(key)
   if (!job) {
-    job = scanEndpoint(key).finally(() => running.delete(key))
+    // TLS handshakes and the passive web checks run side by side
+    job = Promise.all([scanEndpoint(key), scanWeb(key).catch(() => ({ error: 'web' }))])
+      .then(([tls, web]) => (tls.error ? tls : {
+        ...tls,
+        web: web.error ? { error: web.error } : { finalUrl: web.finalUrl, status: web.status, redirects: web.redirects, subdomains: web.subdomains },
+        findings: [...tls.findings, ...(web.findings || [])],
+      }))
+      .finally(() => running.delete(key))
     running.set(key, job)
   }
   let result

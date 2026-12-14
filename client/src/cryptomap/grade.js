@@ -64,7 +64,32 @@ export function gradeRepo(findings) {
   return { grade, score: Math.max(0, score), reasons }
 }
 
+/* web security grade from the passive checks: headers, cookies, redirects, DNS, libraries */
+export function gradeWeb(findings) {
+  const web = findings.filter((f) => f.source === 'web')
+  const reasons = []
+  let score = 100
+  const weak = web.filter((f) => f.status === 'weak')
+  const review = web.filter((f) => f.status === 'review' && f.asset !== 'Home page' && f.algorithm !== 'Shared platform domain')
+  for (const f of weak.slice(0, 4)) { score -= 15; reasons.push({ text: f.algorithm, points: -15 }) }
+  if (weak.length > 4) { reasons.push({ text: `${weak.length - 4} more serious issues`, points: 0 }) }
+  const rv = Math.min(24, review.length * 3)
+  if (rv) { score -= rv; reasons.push({ text: `${review.length} item${review.length > 1 ? 's' : ''} to review (${review.slice(0, 3).map((f) => f.algorithm.replace(/ missing$/, '')).join(', ')}${review.length > 3 ? ', …' : ''})`, points: -rv }) }
+  const passed = web.filter((f) => f.status === 'pass').length
+  if (passed) reasons.unshift({ text: `${passed} check${passed > 1 ? 's' : ''} passed`, points: 0 })
+  if (web.some((f) => f.asset === 'Home page')) reasons.push({ text: 'Page checks skipped: the site blocked automated reads', points: 0 })
+  return { grade: band(Math.max(0, score)), score: Math.max(0, score), reasons }
+}
+
 export const gradeFor = (kind, findings) => (kind === 'tls' ? gradeTls(findings) : gradeRepo(findings))
+
+/* every grade that applies to a result, for display */
+export function gradesFor(kind, findings) {
+  if (kind !== 'tls') return [{ title: 'Post-quantum readiness of this code', ...gradeRepo(findings) }]
+  const out = [{ title: 'Post-quantum readiness of this endpoint', ...gradeTls(findings) }]
+  if (findings.some((f) => f.source === 'web')) out.push({ title: 'Web security', ...gradeWeb(findings) })
+  return out
+}
 
 /* the embeddable badge, as SVG text */
 export function badgeSvg(grade, label = 'PQ readiness') {

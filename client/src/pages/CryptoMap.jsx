@@ -4,7 +4,7 @@ import { STATUS, CLASS, summarise, DISCLAIMER, resetIds } from '../cryptomap/rul
 import { scanFiles } from '../cryptomap/scanCode.js'
 import { filesFromZip, filesFromList, filesFromGitHub, GITHUB_LIMIT } from '../cryptomap/sources.js'
 import { buildReport, downloadJson, printPdf } from '../cryptomap/report.js'
-import { gradeFor, GRADE_COLOR } from '../cryptomap/grade.js'
+import { gradesFor, GRADE_COLOR } from '../cryptomap/grade.js'
 import { encodeReport, decodeReport, SHARE_DAYS } from '../cryptomap/share.js'
 
 const ORDER = Object.keys(STATUS)
@@ -17,7 +17,7 @@ function Summary({ findings, summary }) {
   return (
     <div className="cmx-summary">
       <div className="cmx-head-figs">
-        <p><b>{s.total}</b> cryptographic assets found</p>
+        <p><b>{s.total}</b> findings</p>
         <p><b className="cmx-red">{action}</b> need migration or fixing</p>
         <p><b>{s.byPriority.High}</b> high priority</p>
       </div>
@@ -33,12 +33,12 @@ function Summary({ findings, summary }) {
   )
 }
 
-function GradePanel({ grade, kind }) {
+function GradePanel({ grade }) {
   return (
     <div className="cmx-grade" style={{ '--g': GRADE_COLOR[grade.grade] }}>
       <div className="cmx-grade-letter" aria-label={`Grade ${grade.grade}`}>{grade.grade}</div>
       <div>
-        <p className="cmx-grade-title">Post-quantum readiness{kind === 'tls' ? ' of this endpoint' : ' of this code'}</p>
+        <p className="cmx-grade-title">{grade.title}</p>
         <ul>
           {grade.reasons.map((r) => (
             <li key={r.text} className={r.points < 0 ? 'minus' : r.points > 0 ? 'plus' : ''}>{r.text}{r.points ? <b>{r.points > 0 ? `+${r.points}` : r.points}</b> : null}</li>
@@ -81,6 +81,7 @@ function TlsOverview({ meta }) {
       <div><dt>Expires</dt><dd>{leaf ? new Date(leaf.notAfter).toISOString().slice(0, 10) : '—'}</dd></div>
       <div><dt>Publicly trusted</dt><dd className={meta.trusted ? '' : 'bad'}>{meta.trusted ? 'Yes' : 'No'}</dd></div>
       <div><dt>Cipher suites accepted</dt><dd>{meta.suites?.length ?? '—'}</dd></div>
+      {meta.web?.subdomains?.length ? <div className="cmx-subs"><dt>Hostnames in public certificate logs ({meta.web.subdomains.length})</dt><dd>{meta.web.subdomains.slice(0, 60).join(' · ')}{meta.web.subdomains.length > 60 ? ' · …' : ''}</dd></div> : null}
     </dl>
   )
 }
@@ -135,7 +136,7 @@ function Results({ result, onReset, shared }) {
       .sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || STATUS[a.status].rank - STATUS[b.status].rank || a.location.localeCompare(b.location))
   }, [findings, status, cls, q])
 
-  const grade = useMemo(() => result.grade || gradeFor(result.kind, findings), [result, findings])
+  const grades = useMemo(() => result.grades || gradesFor(result.kind, findings), [result, findings])
   const [share, setShare] = useState('')
   const makeLink = async () => {
     setShare('Preparing link…')
@@ -148,7 +149,7 @@ function Results({ result, onReset, shared }) {
     } catch (e) { setShare(e.message) }
   }
   const [shareUrl, setShareUrl] = useState('')
-  const report = () => ({ ...buildReport({ kind: result.kind, target: result.target, findings, meta: result.meta }), grade })
+  const report = () => buildReport({ kind: result.kind, target: result.target, findings, meta: result.meta })
   const sorted = [...findings].sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || STATUS[a.status].rank - STATUS[b.status].rank)
 
   return (
@@ -173,7 +174,7 @@ function Results({ result, onReset, shared }) {
       {shared && (
         <p className="cmx-share">Shared report · scanned {new Date(result.at).toUTCString()} · link expires {new Date(result.exp).toISOString().slice(0, 10)}{result.shown < result.total ? ` · showing the ${result.shown} highest-priority of ${result.total} findings` : ''}</p>
       )}
-      <GradePanel grade={grade} kind={result.kind} />
+      <div className="cmx-grades">{grades.map((g) => <GradePanel key={g.title} grade={g} />)}</div>
       <Summary findings={findings} summary={result.summary} />
       {result.kind === 'tls' && <TlsOverview meta={result.meta} />}
       {result.kind === 'tls' && result.meta?.host !== undefined && <BadgePanel host={result.meta.host} />}
@@ -212,7 +213,7 @@ function Results({ result, onReset, shared }) {
       )}
 
       {/* print view: the whole inventory with recommendations */}
-      <p className="cmx-print-grade">Post-quantum readiness grade: <b>{grade.grade}</b> ({grade.reasons.map((r) => r.text).join('; ')})</p>
+      {grades.map((g) => <p key={g.title} className="cmx-print-grade">{g.title}: <b>{g.grade}</b> ({g.reasons.map((r) => r.text).join('; ')})</p>)}
       <table className="cmx-print">
         <thead><tr><th>ID</th><th>Priority</th><th>Status</th><th>Algorithm</th><th>Location</th><th>Recommendation</th></tr></thead>
         <tbody>
@@ -236,7 +237,7 @@ function TlsForm({ onResult, busy, setBusy, initial = '' }) {
     e.preventDefault()
     setErr('')
     if (!consent) { setErr('Confirm you are authorised to scan this endpoint.'); return }
-    setBusy('Connecting and testing protocols, key exchange groups and cipher suites…')
+    setBusy('Testing TLS, key exchange and cipher suites, then headers, cookies, DNS and public certificate logs…')
     try {
       const res = await fetch('/api/cryptomap-tls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, consent }) })
       const j = await res.json().catch(() => ({}))
@@ -244,7 +245,7 @@ function TlsForm({ onResult, busy, setBusy, initial = '' }) {
       onResult({
         kind: 'tls', target: j.target, findings: j.findings, at: Date.now(),
         note: `${j.address} · ${j.protocols.join(', ')} · ${(j.durationMs / 1000).toFixed(1)} s${j.cached ? ' · recent result' : ''}`,
-        meta: { host: j.port === 443 ? j.host : `${j.host}:${j.port}`, address: j.address, protocols: j.protocols, groups: j.groups, suites: j.suites, certificates: j.certificates, trusted: j.trusted, scannedAt: j.scannedAt },
+        meta: { web: j.web, host: j.port === 443 ? j.host : `${j.host}:${j.port}`, address: j.address, protocols: j.protocols, groups: j.groups, suites: j.suites, certificates: j.certificates, trusted: j.trusted, scannedAt: j.scannedAt },
       })
     } catch (e2) {
       setErr(e2.message)
@@ -412,6 +413,7 @@ export default function CryptoMap() {
             <li><b>Algorithms in code</b>RSA, ECDSA, ECDH, DH, AES, 3DES, RC4, MD5, SHA-1, ML-KEM, ML-DSA and SLH-DSA calls across common languages</li>
             <li><b>TLS settings</b>Protocol versions, cipher suites, disabled certificate checks and post-quantum groups in code and server config</li>
             <li><b>Libraries</b>Cryptographic dependencies in npm, PyPI, Go, Cargo, Maven, RubyGems, Composer and NuGet manifests</li>
+            <li><b>Website security</b>Security headers, cookie flags, HTTPS redirects, mixed content, outdated JavaScript libraries, SPF, DMARC, DNSSEC, CAA, security.txt and hostnames in public certificate logs. Passive: only what the site shows every visitor</li>
           </ul>
         </div>
         <div>

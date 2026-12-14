@@ -52,7 +52,9 @@ const paint = (st, s) => (tty ? `${C[st]}${s}\x1b[0m` : s)
 let report
 if (tlsTarget) {
   const { scanEndpoint } = await import('../../client/src/cryptomap/tlsScan.node.js')
-  const r = await scanEndpoint(tlsTarget)
+  const { scanWeb } = await import('../../client/src/cryptomap/webScan.node.js')
+  const [r, w] = await Promise.all([scanEndpoint(tlsTarget), scanWeb(tlsTarget).catch(() => ({ error: 'web' }))])
+  if (!r.error && w.findings) r.findings.push(...w.findings)
   if (r.error) { console.error(`cryptomap: ${r.error}${r.detail ? ` (${r.detail})` : ''}`); process.exit(2) }
   console.log(`\n${r.target}  ${r.address}  ${r.protocols.join(', ')}  trusted: ${r.trusted ? 'yes' : 'no'}`)
   console.log(`groups: ${r.groups.filter((g) => g.supported).map((g) => g.group).join(', ') || 'none'}`)
@@ -68,11 +70,11 @@ if (tlsTarget) {
 const order = (f) => STATUS[f.status].rank
 const list = [...report.inventory].sort((a, b) => order(a) - order(b))
 for (const f of list) {
-  if (!showAll && ['resistant', 'pqc'].includes(f.status)) continue
+  if (!showAll && ['resistant', 'pqc', 'pass'].includes(f.status)) continue
   console.log(`${paint(f.status, STATUS[f.status].short.padEnd(10))} ${f.priority.padEnd(6)} ${f.algorithm.padEnd(28)} ${f.location}  ${f.detail}`)
 }
 const s = summarise(report.inventory)
 console.log(`\n${s.total} findings · ${Object.entries(s.byStatus).filter(([, n]) => n).map(([k, n]) => `${n} ${STATUS[k].label.toLowerCase()}`).join(' · ')}`)
-console.log(`post-quantum readiness grade: ${report.grade.grade}  (${report.grade.reasons.map((r) => r.text).join('; ')})`)
+for (const g of report.grades) console.log(`${g.title}: ${g.grade}  (${g.reasons.map((r) => r.text).join('; ')})`)
 console.log(DISCLAIMER)
 if (jsonOut) { await writeFile(jsonOut, JSON.stringify(report, null, 2)); console.log(`report written to ${jsonOut}`) }

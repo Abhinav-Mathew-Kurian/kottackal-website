@@ -4,7 +4,7 @@
   Each link carries an expiry 30 days after the scan.
 */
 import { ALGORITHMS, STATUS, summarise } from './rules.js'
-import { gradeFor } from './grade.js'
+import { gradesFor } from './grade.js'
 
 export const SHARE_DAYS = 30
 const MAX_CHARS = 60_000
@@ -29,7 +29,7 @@ function pack(f) {
   const extra = {}
   if (!def || f.recommendation !== def.fix) extra.r = f.recommendation
   if (!def || f.algorithm !== def.name) extra.a = f.algorithm
-  if (def && f.role !== def.role) extra.o = f.role
+  if (!def || f.role !== def.role) extra.o = f.role
   if (f.certificate) extra.c = f.certificate
   row.push(Object.keys(extra).length ? extra : 0)
   return row
@@ -51,7 +51,7 @@ const PRIO = { High: 0, Medium: 1, Low: 2, None: 3 }
 
 export async function encodeReport(result) {
   const all = result.findings
-  const full = { summary: summarise(all), grade: gradeFor(result.kind, all), total: all.length }
+  const full = { summary: summarise(all), grades: gradesFor(result.kind, all), total: all.length }
   const base = { v: 1, k: result.kind, t: result.target, n: result.note, at: result.at, exp: result.at + SHARE_DAYS * 86_400_000, m: result.meta, ...full }
   const ordered = [...all].sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || STATUS[a.status].rank - STATUS[b.status].rank)
   // shrink until it fits a link: first drop quantum-safe items' evidence, then trim to the highest priorities
@@ -72,7 +72,7 @@ export async function decodeReport(hash) {
   if (p.v !== 1 || !Array.isArray(p.f)) throw new Error('This link is not a CryptoMap report.')
   return {
     kind: p.k, target: p.t, note: p.n, at: p.at, exp: p.exp, meta: p.m || {},
-    findings: p.f.map(unpack), summary: p.summary, grade: p.grade, total: p.total, shown: p.shown,
+    findings: p.f.map(unpack), summary: p.summary, grades: p.grades || (p.grade ? [{ title: 'Post-quantum readiness', ...p.grade }] : null), total: p.total, shown: p.shown,
     expired: Date.now() > p.exp,
   }
 }

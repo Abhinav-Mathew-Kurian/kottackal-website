@@ -2628,3 +2628,8 @@ footer.site-foot::after{content:'';position:absolute;z-index:-1;right:-12%;top:-
   html.cm-print .cmx-print-grade{display:block;font-size:12px;margin:12px 0 0}
   html.cm-print .cmx-grade-letter{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+.cmx-grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 18px}
+.cmx .st-pass{--dot:#8aa79a}
+.cmx-overview .cmx-subs{grid-column:1/-1}
+.cmx-overview .cmx-subs dd{font:500 12.5px/1.7 'DM Mono','DM Mono Fallback',monospace;word-break:break-word}
