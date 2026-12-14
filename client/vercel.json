@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/((?!api/|assets/|fonts/|\\.well-known/|m-enter\\.js|robots\\.txt).*)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ],
   "headers": [

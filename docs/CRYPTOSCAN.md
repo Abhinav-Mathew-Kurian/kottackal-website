@@ -1,6 +1,6 @@
 # CryptoScan technical documentation
 
-Dev site: https://client-indol-delta-10.vercel.app/ (CryptoScan at https://client-indol-delta-10.vercel.app/cryptoscan)
+Dev site: https://client-indol-delta-10.vercel.app/
 
 As of 2026-12-14.
 
