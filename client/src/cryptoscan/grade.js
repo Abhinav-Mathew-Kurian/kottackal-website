@@ -12,6 +12,8 @@ const capAt = (g, cap) => (CAP_ORDER.indexOf(g) < CAP_ORDER.indexOf(cap) ? cap :
 export const GRADE_COLOR = { 'A+': '#1f6b45', A: '#2e7d4f', B: '#7a9a2e', C: '#d48a00', D: '#d4500b', F: '#b80000' }
 
 export function gradeTls(findings) {
+  // only the scanned endpoint itself: own servers and mail servers are reported, not graded here
+  findings = findings.filter((f) => f.source !== 'estate')
   const has = (pred) => findings.some(pred)
   const reasons = []
   let score = 100

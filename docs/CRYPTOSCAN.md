@@ -64,6 +64,7 @@ Shared core: rules.js, grade.js, x509.js — used by the page, both scanners, bo
 | `client/src/cryptoscan/sources.js` | ZIP, folder and GitHub readers |
 | `client/src/cryptoscan/tlsScan.node.js` | TLS handshake scanner and SSRF guard |
 | `client/src/cryptoscan/webScan.node.js` | Passive web, DNS and certificate-log checks |
+| `client/src/cryptoscan/estateScan.node.js` | Edge-network detection, own-server and mail-server post-quantum checks |
 | `client/src/cryptoscan/grade.js` | Grades and badge SVG |
 | `client/src/cryptoscan/report.js`, `share.js` | JSON/PDF reports and share links |
 | `client/api/cryptoscan-tls.js`, `cryptoscan-badge.js` | Vercel function handlers |
@@ -176,6 +177,20 @@ Versions are read from the page HTML, script URLs, and the first 4 KB of up to 6
 
 DNS checks run on the registrable domain (`apexOf`, which handles two-level suffixes such as `.co.in` and `.co.uk`). Subdomains come from Cert Spotter first and crt.sh as a fallback, capped at 300 names; the list is shown in the results.
 
+## Beyond the edge: CDN, own servers, mail servers
+
+A site behind a CDN or hosting platform answers with the provider's TLS stack. Cloudflare, Akamai, Fastly, Google, Microsoft and Vercel all enable `X25519MLKEM768` by default, so the endpoint result alone credits the provider, not the company. `estateScan.node.js` adds three things, all under the same passive line as the rest of the scanner: only names the domain publishes (DNS, certificate logs) and only ordinary handshakes.
+
+**Edge network.** Named from the scanned page's response headers (`cf-ray`, `x-amz-cf-id`, Akamai and Fastly cache headers, `x-vercel-id`, `x-nf-request-id`, `x-azure-ref`, `x-iinfo`, `x-sucuri-id` and others), else from the DNS alias chain, Cloudflare/Fastly/Vercel published address ranges, or reverse DNS (`akamaitechnologies.com`, `cloudfront.net`, `1e100.net`). Reported as a Review finding ("Served through …") and as a note on the post-quantum result.
+
+**Own servers.** Up to 30 certificate-log hostnames are resolved, key names first (`api.`, `vpn.`, `portal.`, `mail.`, `login.` …). Names behind a CDN or platform (same detection as above) are counted, not tested. Of the rest, up to 6 distinct addresses get the post-quantum handshake on port 443 (`X25519MLKEM768` only, then an ordinary handshake to record what is offered instead).
+
+**Mail servers.** The first two MX hosts by preference. Port 25 with `EHLO` + `STARTTLS` first; many networks (including most cloud functions) block outbound 25, so the same host's submission ports 465 (implicit TLS) and 587 (STARTTLS) are tried next and the port is shown. A host that cannot be reached is marked "not reachable from the scanner", never failed. Hosted mail (Google Workspace, Microsoft 365, Zoho, mgovcloud, Proofpoint, Mimecast …) is labelled so the result is credited to the provider. A server that answers but offers no `STARTTLS` is Weak.
+
+Origin discovery (finding the address a CDN hides) is deliberately not done: it would help attackers bypass the CDN's protections. Checking an origin belongs behind ownership verification (Phase B).
+
+These findings have `source: "estate"` and IDs `CE-nnnn`. They appear in the findings table and the "Beyond the edge" panel but do not change the endpoint grade, which stays a grade of the scanned endpoint.
+
 ## Code repository scanner
 
 The code scanner (`scanCode.js`) is a set of pure functions: give it a file path and its text, get findings back. It runs entirely in the visitor's browser, so source code is never uploaded. The CLI runs the same functions in Node.
@@ -282,7 +297,7 @@ Bands: 100 = A+, 90+ = A, 75+ = B, 60+ = C, 45+ = D, below 45 = F. A cap can onl
 | Certificate expires within 30 days | −5 |
 | Certificate expired or not publicly trusted | Capped at F |
 
-Only an endpoint offering an ML-KEM hybrid group can reach A or A+.
+Only an endpoint offering an ML-KEM hybrid group can reach A or A+. Own-server and mail-server findings (`source: "estate"`) are excluded.
 
 ### Post-quantum readiness of code (`gradeRepo`)
 
@@ -346,9 +361,9 @@ Both endpoints are Vercel functions in `client/api/` with `maxDuration: 30`; `se
 { "target": "example.com", "consent": true }
 ```
 
-Checks in order: POST, `Content-Type: application/json`, body ≤ 2 KB, same-origin `Origin`, `consent === true`, valid target; then cache, rate limit, scan. TLS and web checks run in parallel and findings are merged.
+Checks in order: POST, `Content-Type: application/json`, body ≤ 2 KB, same-origin `Origin`, `consent === true`, valid target; then cache, rate limit, scan. TLS and web checks run in parallel; the own-server and mail checks start alongside and use the web checks' hostname list, all within a 25 s deadline. Findings are merged.
 
-Response: `target`, `host`, `port`, `address`, `scannedAt`, `durationMs`, `negotiated`, `trusted`, `protocols`, `groups`, `suites`, `certificates`, `findings`, `web` (`finalUrl`, `status`, `redirects`, `subdomains`), and `cached: true` when served from cache.
+Response: `target`, `host`, `port`, `address`, `scannedAt`, `durationMs`, `negotiated`, `trusted`, `protocols`, `groups`, `suites`, `certificates`, `findings`, `web` (`finalUrl`, `status`, `redirects`, `subdomains`), `estate` (`edge`, `own`: `considered`, `resolved`, `onEdge`, `checked`; `mail`: `total`, `servers`), and `cached: true` when served from cache.
 
 | Status | `error` | Meaning |
 | --- | --- | --- |

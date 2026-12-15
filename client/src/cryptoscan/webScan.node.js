@@ -284,6 +284,6 @@ export async function scanWeb(input) {
   return {
     target: `${t.host}:${t.port}`, host: t.host, finalUrl: where, status: page.status,
     redirects: page.chain.map((c) => `${c.status ?? c.error} ${c.url}`),
-    subdomains: subs.list, scannedAt: new Date().toISOString(), durationMs: Date.now() - started, findings,
+    headers: page.headers, subdomains: subs.list, scannedAt: new Date().toISOString(), durationMs: Date.now() - started, findings,
   }
 }

@@ -53,12 +53,18 @@ let report
 if (tlsTarget) {
   const { scanEndpoint } = await import('../../client/src/cryptoscan/tlsScan.node.js')
   const { scanWeb } = await import('../../client/src/cryptoscan/webScan.node.js')
-  const [r, w] = await Promise.all([scanEndpoint(tlsTarget), scanWeb(tlsTarget).catch(() => ({ error: 'web' }))])
+  const { scanEstate } = await import('../../client/src/cryptoscan/estateScan.node.js')
+  const webP = scanWeb(tlsTarget).catch(() => ({ error: 'web' }))
+  const [r, w, e] = await Promise.all([scanEndpoint(tlsTarget), webP, scanEstate(tlsTarget, { web: webP, deadline: Date.now() + 40_000 }).catch(() => ({}))])
   if (!r.error && w.findings) r.findings.push(...w.findings)
+  if (!r.error && e.findings) r.findings.push(...e.findings)
   if (r.error) { console.error(`cryptoscan: ${r.error}${r.detail ? ` (${r.detail})` : ''}`); process.exit(2) }
   console.log(`\n${r.target}  ${r.address}  ${r.protocols.join(', ')}  trusted: ${r.trusted ? 'yes' : 'no'}`)
   console.log(`groups: ${r.groups.filter((g) => g.supported).map((g) => g.group).join(', ') || 'none'}`)
-  report = buildReport({ kind: 'tls', target: r.target, findings: r.findings, meta: { address: r.address, protocols: r.protocols, groups: r.groups, suites: r.suites, certificates: r.certificates } })
+  if (e.edge) console.log(`edge: ${e.edge.provider} (${e.edge.evidence}): the results are the CDN's, not the origin's`)
+  for (const h of e.own?.checked || []) console.log(`own server: ${h.host}  ${h.result}${h.protocol ? `  ${h.protocol}` : ''}${h.group ? `  ${h.group}` : ''}`)
+  for (const h of e.mail?.servers || []) console.log(`mail server: ${h.host}  ${h.result}${h.port ? `  port ${h.port}` : ''}${h.provider ? `  (${h.provider})` : ''}`)
+  report = buildReport({ kind: 'tls', target: r.target, findings: r.findings, meta: { address: r.address, protocols: r.protocols, groups: r.groups, suites: r.suites, certificates: r.certificates, estate: { edge: e.edge, own: e.own, mail: e.mail } } })
 } else {
   const root = path.resolve(dir)
   const files = await walk(root)

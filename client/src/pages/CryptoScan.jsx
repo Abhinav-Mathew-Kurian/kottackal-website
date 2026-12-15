@@ -73,16 +73,78 @@ function BadgePanel({ host }) {
 function TlsOverview({ meta }) {
   const pq = meta.groups?.filter((g) => g.supported && /MLKEM/.test(g.group)) || []
   const leaf = meta.certificates?.[0]
+  const edge = meta.estate?.edge
   return (
     <dl className="cmx-overview">
-      <div><dt>Post-quantum key exchange</dt><dd className={pq.length ? 'ok' : 'bad'}>{pq.length ? `Yes · ${pq.map((g) => g.group).join(', ')}` : 'No'}</dd></div>
+      <div><dt>Post-quantum key exchange</dt><dd className={pq.length ? 'ok' : 'bad'}>{pq.length ? `Yes · ${pq.map((g) => g.group).join(', ')}` : 'No'}{edge && <small>{pq.length ? `Provided by ${edge.provider} at the edge` : `Check ${edge.provider}'s post-quantum setting`}</small>}</dd></div>
+      {meta.estate && <div><dt>Served through</dt><dd>{edge ? edge.provider : 'Direct'}<small>{edge ? `Detected from ${edge.evidence}` : 'No CDN or hosting platform detected'}</small></dd></div>}
       <div><dt>Protocols accepted</dt><dd className={meta.protocols?.some((p) => /1\.[01]/.test(p)) ? 'bad' : ''}>{meta.protocols?.join(', ') || '—'}</dd></div>
-      <div><dt>Server certificate</dt><dd>{leaf ? `${leaf.key || '—'} · ${leaf.signature || ''}` : '—'}</dd></div>
-      <div><dt>Expires</dt><dd>{leaf ? new Date(leaf.notAfter).toISOString().slice(0, 10) : '—'}</dd></div>
+      <div><dt>Server certificate</dt><dd>{leaf ? `${leaf.key || '—'} · ${leaf.signature || ''}` : '—'}{meta.estate && leaf ? <small>Expires {new Date(leaf.notAfter).toISOString().slice(0, 10)}</small> : null}</dd></div>
+      {!meta.estate && <div><dt>Expires</dt><dd>{leaf ? new Date(leaf.notAfter).toISOString().slice(0, 10) : '—'}</dd></div>}
       <div><dt>Publicly trusted</dt><dd className={meta.trusted ? '' : 'bad'}>{meta.trusted ? 'Yes' : 'No'}</dd></div>
       <div><dt>Cipher suites accepted</dt><dd>{meta.suites?.length ?? '—'}</dd></div>
       {meta.web?.subdomains?.length ? <div className="cmx-subs"><dt>Hostnames in public certificate logs ({meta.web.subdomains.length})</dt><dd>{meta.web.subdomains.slice(0, 60).join(' · ')}{meta.web.subdomains.length > 60 ? ' · …' : ''}</dd></div> : null}
     </dl>
+  )
+}
+
+const tlsLabel = (p) => (p ? p.replace(/^TLSv/, 'TLS ') : '')
+const HOST_STATE = {
+  pq: ['ok', 'Post-quantum'],
+  classical: ['bad', 'Classical only'],
+  'no-tls': ['', 'No TLS on 443'],
+  'no-answer': ['', 'No answer on 443'],
+  unreachable: ['', 'Not reachable from the scanner'],
+  unresolved: ['', 'Does not resolve'],
+  'not-checked': ['', 'Not checked (time limit)'],
+  unknown: ['', 'Not checked'],
+}
+
+function HostLine({ h, mail }) {
+  const [cls, label] = mail && h.result === 'no-tls' ? ['bad', 'No STARTTLS'] : HOST_STATE[h.result] || ['', h.result]
+  const how = h.result === 'pq' || h.result === 'classical' ? [tlsLabel(h.protocol), h.result === 'classical' ? h.group : null, mail && h.port && h.port !== 25 ? `port ${h.port}` : null].filter(Boolean).join(' · ') : ''
+  return (
+    <li>
+      <code>{h.host}</code>
+      <span className={`cmx-hs ${cls}`}>{label}</span>
+      {(how || h.provider) && <small>{[how, h.provider].filter(Boolean).join(' · ')}</small>}
+    </li>
+  )
+}
+
+/* what sits behind the CDN: the domain's own servers and its mail servers */
+function EstateOverview({ meta }) {
+  const e = meta.estate
+  if (!e || (!e.edge && !e.own && !e.mail)) return null
+  const own = e.own?.checked || []
+  const ownPq = own.filter((h) => h.result === 'pq').length
+  const ownTested = own.filter((h) => h.result === 'pq' || h.result === 'classical').length
+  const edgeHosts = e.own?.onEdge || []
+  const byProvider = Object.entries(edgeHosts.reduce((m, h) => ({ ...m, [h.provider]: (m[h.provider] || 0) + 1 }), {}))
+  const mail = e.mail?.servers || []
+  return (
+    <section className="cmx-estate" aria-labelledby="cmx-estate-h">
+      <h3 id="cmx-estate-h">{e.edge ? 'Beyond the edge' : 'Other servers on this domain'}</h3>
+      <p className="cmx-small">
+        {e.edge
+          ? `This site is served through ${e.edge.provider}, so the results above are ${e.edge.provider}'s settings. The link from ${e.edge.provider} to the company's own server cannot be seen from outside. These are the company's own servers we could check.`
+          : 'No CDN was detected in front of this site, so the results above are the company\'s own server. These are its other servers.'}
+      </p>
+      <div className="cmx-estate-grid">
+        <div>
+          <h4>Own servers{ownTested ? <span> · {ownPq} of {ownTested} post-quantum</span> : null}</h4>
+          {own.length ? <ul>{own.map((h) => <HostLine key={h.host} h={h} />)}</ul>
+            : <p className="cmx-small">{e.own ? 'Every hostname in the certificate logs is behind a CDN or hosting platform.' : 'No hostnames found in public certificate logs.'}</p>}
+          {byProvider.length ? <p className="cmx-small">Also found behind a CDN or platform, not checked: {byProvider.map(([p, n]) => `${n} on ${p}`).join(', ')}.</p> : null}
+        </div>
+        <div>
+          <h4>Mail servers{e.mail?.total ? <span> · {e.mail.total} in DNS</span> : null}</h4>
+          {mail.length ? <ul>{mail.map((h) => <HostLine key={h.host} h={h} mail />)}</ul>
+            : <p className="cmx-small">{e.mail ? 'This domain publishes no mail servers.' : 'Not checked.'}</p>}
+          {mail.some((h) => h.result === 'unreachable') ? <p className="cmx-small">Mail ports are often blocked between cloud networks; a server marked unreachable was not tested, not failed.</p> : null}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -177,6 +239,7 @@ function Results({ result, onReset, shared }) {
       <div className="cmx-grades">{grades.map((g) => <GradePanel key={g.title} grade={g} />)}</div>
       <Summary findings={findings} summary={result.summary} />
       {result.kind === 'tls' && <TlsOverview meta={result.meta} />}
+      {result.kind === 'tls' && <EstateOverview meta={result.meta} />}
       {result.kind === 'tls' && result.meta?.host !== undefined && <BadgePanel host={result.meta.host} />}
 
       {findings.length === 0 ? (
@@ -237,7 +300,7 @@ function TlsForm({ onResult, busy, setBusy, initial = '' }) {
     e.preventDefault()
     setErr('')
     if (!consent) { setErr('Confirm you are authorised to scan this endpoint.'); return }
-    setBusy('Testing TLS, key exchange and cipher suites, then headers, cookies, DNS and public certificate logs…')
+    setBusy('Testing TLS, key exchange and cipher suites, headers, cookies, DNS and certificate logs, then the domain\'s own servers and mail servers…')
     try {
       const res = await fetch('/api/cryptoscan-tls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, consent }) })
       const j = await res.json().catch(() => ({}))
@@ -245,7 +308,7 @@ function TlsForm({ onResult, busy, setBusy, initial = '' }) {
       onResult({
         kind: 'tls', target: j.target, findings: j.findings, at: Date.now(),
         note: `${j.address} · ${j.protocols.join(', ')} · ${(j.durationMs / 1000).toFixed(1)} s${j.cached ? ' · recent result' : ''}`,
-        meta: { web: j.web, host: j.port === 443 ? j.host : `${j.host}:${j.port}`, address: j.address, protocols: j.protocols, groups: j.groups, suites: j.suites, certificates: j.certificates, trusted: j.trusted, scannedAt: j.scannedAt },
+        meta: { web: j.web, host: j.port === 443 ? j.host : `${j.host}:${j.port}`, address: j.address, protocols: j.protocols, groups: j.groups, suites: j.suites, certificates: j.certificates, trusted: j.trusted, scannedAt: j.scannedAt, estate: j.estate },
       })
     } catch (e2) {
       setErr(e2.message)

@@ -1,7 +1,8 @@
 /*
   POST /api/cryptoscan-tls  { target, consent: true }
   CryptoScan's hosted website scan: TLS handshakes plus passive web checks (headers, cookies,
-  redirects, DNS, certificate-log subdomains, front-end libraries, security.txt). Runs as a Vercel function in production and is
+  redirects, DNS, certificate-log subdomains, front-end libraries, security.txt), and the same
+  post-quantum check on the domain's own servers beyond its CDN and on its mail servers. Runs as a Vercel function in production and is
   mounted by server/index.js in development.
 
   Safeguards: same-origin only, JSON only, explicit authorisation flag, HTTPS ports only,
@@ -10,6 +11,7 @@
 */
 import { scanEndpoint, parseTarget } from '../src/cryptoscan/tlsScan.node.js'
 import { scanWeb } from '../src/cryptoscan/webScan.node.js'
+import { scanEstate } from '../src/cryptoscan/estateScan.node.js'
 
 const WINDOW_MS = 10 * 60_000
 const PER_IP = 8
@@ -76,11 +78,15 @@ export default async function handler(req, res) {
   let job = running.get(key)
   if (!job) {
     // TLS handshakes and the passive web checks run side by side
-    job = Promise.all([scanEndpoint(key), scanWeb(key).catch(() => ({ error: 'web' }))])
-      .then(([tls, web]) => (tls.error ? tls : {
+    // and, once the web checks have the hostname list, the servers beyond the CDN edge
+    const webP = scanWeb(key).catch(() => ({ error: 'web' }))
+    const estateP = scanEstate(key, { web: webP, deadline: Date.now() + 25_000 }).catch(() => ({ error: 'estate' }))
+    job = Promise.all([scanEndpoint(key), webP, estateP])
+      .then(([tls, web, estate]) => (tls.error ? tls : {
         ...tls,
         web: web.error ? { error: web.error } : { finalUrl: web.finalUrl, status: web.status, redirects: web.redirects, subdomains: web.subdomains },
-        findings: [...tls.findings, ...(web.findings || [])],
+        estate: estate.error ? null : { edge: estate.edge, own: estate.own, mail: estate.mail },
+        findings: [...tls.findings, ...(web.findings || []), ...(estate.findings || [])],
       }))
       .finally(() => running.delete(key))
     running.set(key, job)
