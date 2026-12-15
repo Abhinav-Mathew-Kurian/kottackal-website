@@ -62,17 +62,39 @@ async function follow(url, hops = 5) {
   return { error: 'redirects', chain }
 }
 
-/* registrable domain, good enough for DNS policy records */
-const TWO_LEVEL = /\.(co|com|net|org|gov|edu|ac|nic|res|gen|firm|ind|ltd|plc|sch|mil)\.[a-z]{2}$/
-/* shared hosting suffixes: their DNS and certificate logs belong to the platform, not the site */
-const PLATFORM = /\.(vercel\.app|netlify\.app|github\.io|herokuapp\.com|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|azurewebsites\.net|cloudfront\.net|onrender\.com|fly\.dev|railway\.app|surge\.sh|glitch\.me|repl\.co|appspot\.com|amplifyapp\.com|blogspot\.com|wordpress\.com|wixsite\.com|squarespace\.com|webflow\.io|myshopify\.com)$/i
-export const onPlatform = (host) => PLATFORM.test(host)
+/*
+  Registrable domain (the part a company owns), so DNS policy, certificate-log and own-server
+  checks stay on that company. Two-label public suffixes are listed: missing one would make the
+  "apex" the shared suffix itself (bank.in, nhs.uk …) and pull in every other organisation under it.
+*/
+const GENERIC_SLD = /^(co|com|net|org|gov|govt|edu|ac|mil|nic|res|gen|firm|ind|ltd|plc|sch|int)\.[a-z]{2}$/
+const SUFFIXES = new Set([
+  // India (incl. the RBI-mandated bank.in and fin.in)
+  'bank.in', 'fin.in', 'ernet.in', 'co.in', 'net.in', 'org.in', 'gen.in', 'firm.in', 'ind.in', 'ac.in', 'edu.in', 'res.in', 'gov.in', 'mil.in', 'nic.in',
+  // United Kingdom
+  'me.uk', 'nhs.uk', 'police.uk', 'mod.uk', 'ltd.uk', 'plc.uk', 'sch.uk',
+  // Australia, New Zealand
+  'asn.au', 'id.au', 'school.nz', 'geek.nz', 'kiwi.nz', 'maori.nz', 'iwi.nz', 'health.nz', 'cri.nz',
+  // Japan, Korea, others with non-generic second levels
+  'ne.jp', 'or.jp', 'go.jp', 'ad.jp', 'ed.jp', 'gr.jp', 'lg.jp', 'ne.kr', 'or.kr', 'go.kr', 're.kr', 'pe.kr',
+  'or.id', 'go.id', 'web.id', 'my.id', 'or.th', 'go.th', 'in.th', 'or.ke', 'go.ke', 'ne.ke', 'or.tz', 'go.tz', 'or.ug', 'go.ug', 'or.at', 'gv.at',
+  'gob.mx', 'gob.ar', 'gob.es', 'nom.es', 'gob.pe', 'nom.br', 'blog.br', 'eti.br', 'gouv.fr', 'asso.fr', 'nom.fr',
+])
 
 export function apexOf(host) {
   const parts = host.split('.')
   if (parts.length <= 2) return host
-  return TWO_LEVEL.test(host) ? parts.slice(-3).join('.') : parts.slice(-2).join('.')
+  const last2 = parts.slice(-2).join('.')
+  return SUFFIXES.has(last2) || GENERIC_SLD.test(last2) ? parts.slice(-3).join('.') : last2
 }
+
+/* true when the name is itself a public suffix: never treat it as anyone's domain */
+export const isSuffix = (name) => SUFFIXES.has(name) || GENERIC_SLD.test(name)
+
+/* shared hosting suffixes: their DNS and certificate logs belong to the platform, not the site */
+const PLATFORM = /\.(vercel\.app|netlify\.app|github\.io|herokuapp\.com|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|azurewebsites\.net|cloudfront\.net|onrender\.com|fly\.dev|railway\.app|surge\.sh|glitch\.me|repl\.co|appspot\.com|amplifyapp\.com|blogspot\.com|wordpress\.com|wixsite\.com|squarespace\.com|webflow\.io|myshopify\.com)$/i
+export const onPlatform = (host) => PLATFORM.test(host)
+
 
 const W = (o) => finding({ source: 'web', algo: 'Web', method: 'Passive check', cls: 'confirmed', confidence: 'High', ...o })
 
@@ -164,6 +186,7 @@ async function txt(name) {
 async function dnsChecks(host) {
   const out = []
   const apex = apexOf(host)
+  if (isSuffix(apex)) return out
   const [records, dmarc, mx, caa] = await Promise.all([
     txt(apex), txt(`_dmarc.${apex}`),
     dns.resolveMx(apex).catch(() => []),
@@ -200,6 +223,7 @@ async function dnsChecks(host) {
 const RISKY = /(^|[.-])(dev|stag(e|ing)?|test|qa|uat|old|legacy|backup|admin|internal|jenkins|gitlab|grafana|kibana|phpmyadmin|vpn|beta|demo|preprod|sandbox)([.-]|$)/i
 async function subdomains(host) {
   const apex = apexOf(host)
+  if (isSuffix(apex)) return { list: [], findings: [] }
   const names = new Set()
   let source = ''
   try {

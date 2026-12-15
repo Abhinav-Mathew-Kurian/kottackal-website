@@ -16,7 +16,7 @@ import net from 'node:net'
 import dns from 'node:dns/promises'
 import { finding } from './rules.js'
 import { parseTarget, resolvePublic } from './tlsScan.node.js'
-import { apexOf, onPlatform } from './webScan.node.js'
+import { apexOf, onPlatform, isSuffix } from './webScan.node.js'
 
 const PQ_GROUP = 'X25519MLKEM768'
 const EHLO = 'cryptoscan.kottackal.com'
@@ -353,7 +353,7 @@ export async function scanEstate(input, { web, deadline = Date.now() + 22_000 } 
   const t = parseTarget(input)
   if (!t || t.error || t.ip) return { error: 'skipped' }
   const apex = apexOf(t.host)
-  const platform = onPlatform(t.host)
+  const platform = onPlatform(t.host) || isSuffix(apex)
   const findings = []
 
   const mailP = platform ? Promise.resolve(null) : (async () => {

@@ -175,7 +175,7 @@ Versions are read from the page HTML, script URLs, and the first 4 KB of up to 6
 
 ### DNS and subdomains
 
-DNS checks run on the registrable domain (`apexOf`, which handles two-level suffixes such as `.co.in` and `.co.uk`). Subdomains come from Cert Spotter first and crt.sh as a fallback, capped at 300 names; the list is shown in the results.
+DNS checks run on the registrable domain (`apexOf`, which knows two-level public suffixes such as `.co.in`, `.bank.in`, `.gov.in`, `.co.uk` and `.nhs.uk`; a bare public suffix is never treated as one organisation, so DNS, certificate-log and own-server checks are skipped for it). Subdomains come from Cert Spotter first and crt.sh as a fallback, capped at 300 names; the list is shown in the results.
 
 ## Beyond the edge: CDN, own servers, mail servers
 
