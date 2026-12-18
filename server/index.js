@@ -103,6 +103,7 @@ const projects = [
 api.get('/health', (_, res) => res.json({ ok: true }))
 api.get('/projects', (_, res) => res.json(projects))
 // the contact form: same handler as the Vercel function in client/api/contact.js
+api.get('/contact', (req, res, next) => contact(req, res).catch(next))
 api.post('/contact', express.json({ limit: '16kb', strict: true }), (req, res, next) => contact(req, res).catch(next))
 // the admin panel's API: same handler as client/api/admin.js
 api.get('/admin', (req, res, next) => admin(req, res).catch(next))

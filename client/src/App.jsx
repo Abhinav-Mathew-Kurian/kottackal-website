@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
+import NotFound from './pages/NotFound.jsx'
 
 // Home ships in the first bundle; the other pages load on demand and are prefetched once the
 // browser is idle, so the first visit is light and moving between pages is still instant.
@@ -80,6 +81,7 @@ export default function App() {
             {/* the tool's old name: keep earlier links working */}
             <Route path="/cryptomap" element={<OldName />} />
             <Route path="/cryptomap/r" element={<OldName />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
         </motion.main>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CONTACT_EMAIL } from '../data.js'
 import { ArrowIcon } from '../icons.jsx'
 import { TOPICS, validate } from '../contactRules.js'
@@ -22,6 +22,16 @@ export default function ContactForm() {
   const started = useRef(Date.now())
   const hp = useRef(null)
   const formRef = useRef(null)
+  // null while checking; false when the server cannot deliver messages, so the form is switched off
+  const [ready, setReady] = useState(null)
+  useEffect(() => {
+    let live = true
+    fetch('/api/contact', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : { ready: false }))
+      .then((d) => live && setReady(d.ready !== false))
+      .catch(() => live && setReady(false))
+    return () => { live = false }
+  }, [])
 
   const set = (k) => (e) => {
     const next = { ...v, [k]: e.target.value }
@@ -73,6 +83,16 @@ export default function ContactForm() {
       setFail('network')
       setStatus('failed')
     }
+  }
+
+  if (ready === false) {
+    return (
+      <div className="cf-done cf-off" role="status">
+        <h3>Write to us directly.</h3>
+        <p>The quickest way to reach the team right now is email. We read every message and reply ourselves.</p>
+        <a className="primary" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} <ArrowIcon /></a>
+      </div>
+    )
   }
 
   if (status === 'sent') {
@@ -173,7 +193,7 @@ export default function ContactForm() {
       )}
 
       <div className="cf-actions">
-        <button className="primary cf-send" type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'}>
+        <button className="primary cf-send" type="submit" disabled={status === 'sending' || ready === null} aria-busy={status === 'sending'}>
           {status === 'sending' ? <><span className="cf-spin" aria-hidden="true" /> Sending</> : <>Send message <ArrowIcon /></>}
         </button>
         <p className="cf-note">We only use your details to reply to you.</p>
