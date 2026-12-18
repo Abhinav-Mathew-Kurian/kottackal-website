@@ -45,17 +45,14 @@ export default function Header() {
         <Link
           className="logo"
           to="/"
-          aria-label="Kottackal Business Solutions, home"
+          aria-label="Kottackal, home"
           onClick={() => {
             setOpen(false)
             if (location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
           }}
         >
           <img className="mark" src={logoMark} alt="" width="17" height="32" />
-          <span className="wordmark">
-            Kottackal
-            <small>BUSINESS SOLUTIONS</small>
-          </span>
+          <span className="wordmark">Kottackal</span>
         </Link>
 
         <nav aria-label="Main">

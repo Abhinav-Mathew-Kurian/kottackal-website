@@ -2695,3 +2695,4 @@ body:has(.adm){background:#f7f7f5}
   .adm-dot{grid-area:d}.adm-who{grid-area:w}.adm-row time{grid-area:t}.adm-preview{grid-area:p}.adm-topic{display:none}
   .adm-body{padding-left:18px}
 }
+.site-header .logo .wordmark{font-size:19px;letter-spacing:.005em}
