@@ -3,7 +3,6 @@ import { PROOF, PARTNERS, heroImage } from '../data.js'
 import { ArrowIcon } from '../icons.jsx'
 import Reveal from '../components/Reveal.jsx'
 import FeatureGrid from '../components/FeatureGrid.jsx'
-import TeamGrid from '../components/TeamGrid.jsx'
 
 export default function About() {
   return (
@@ -13,10 +12,10 @@ export default function About() {
         <div className="page-hero-fade" />
         <Reveal className="page-hero-copy">
           <p className="eyebrow">ABOUT KOTTACKAL</p>
-          <h1>Applied technology,<br />built with intent.</h1>
+          <h1>Useful technology,<br />built with care.</h1>
           <p className="lede">
-            We&rsquo;re a small, technically serious team building deep products in
-            healthcare, trade finance, and energy infrastructure — from Kerala, for the world.
+            We&rsquo;re a small team in Kerala building software for hospitals, power grids, energy
+            and trade: places where a mistake costs far more than a bad demo.
           </p>
         </Reveal>
       </section>
@@ -26,16 +25,17 @@ export default function About() {
           <p className="eyebrow">OUR STORY</p>
           <h2>Real problems deserve real systems, not demos.</h2>
           <p>
-            Kottackal Business Solutions started from a simple frustration: too much of what gets
-            called &ldquo;AI&rdquo; or &ldquo;blockchain&rdquo; in high-stakes industries is thin — a prototype dressed
-            up for a pitch deck. We build the opposite. Every product we ship is designed to hold up
-            under real regulatory, operational, and adversarial pressure, in domains where getting it
-            wrong has real consequences.
+            Kottackal began with something that kept bothering us. In healthcare, energy and trade,
+            a lot of what gets sold as &ldquo;AI&rdquo; or &ldquo;blockchain&rdquo; looks great in a pitch
+            deck and falls apart the moment it meets a real hospital, a real grid or a real bank.
+            We wanted to build the other kind: products that keep working when regulators, daily
+            operations and attackers all push on them at once.
           </p>
           <p>
-            That means deep domain research before a line of code is written, technology chosen because
-            it solves a specific problem rather than because it&rsquo;s trending, and a product discipline
-            that treats &ldquo;production-grade&rdquo; as the starting bar, not the finish line.
+            So we start by listening. We sit with the people who do the work and learn their world
+            before we write any code. We pick technology because it fixes a specific problem, not
+            because it&rsquo;s in the news. And we treat &ldquo;ready for real use&rdquo; as the place a
+            product starts, not a finish line we hope to reach.
           </p>
         </Reveal>
         <Reveal delay={0.1} className="story-stats">
@@ -51,26 +51,16 @@ export default function About() {
       <section className="why">
         <Reveal><p className="eyebrow">WHAT WE VALUE</p></Reveal>
         <div className="why-head">
-          <Reveal><h2>Engineering outcomes<br />that last.</h2></Reveal>
-          <Reveal delay={0.08}><p>We combine domain knowledge, modern technology, and product discipline to solve complex, high-stakes problems.</p></Reveal>
+          <Reveal><h2>Work that holds up,<br />year after year.</h2></Reveal>
+          <Reveal delay={0.08}><p>Understand the field first, use the tools that fit, and stay with it until it works for the people using it.</p></Reveal>
         </div>
         <FeatureGrid />
-      </section>
-
-      <section className="team">
-        <Reveal className="team-head">
-          <p className="eyebrow">MEET THE TEAM</p>
-          <h2>The people behind the systems.</h2>
-          <p>A small team, spread across each product line. Full profiles are on their way — for now, here&rsquo;s the shape of the team.</p>
-        </Reveal>
-
-        <TeamGrid />
       </section>
 
       <Reveal as="section" className="about-cta">
         <div>
           <p className="eyebrow">LET&rsquo;S TALK</p>
-          <h2>Have a project, partnership, or role in mind?</h2>
+          <h2>Have a project, a partnership or a role in mind? We&rsquo;d love to hear about it.</h2>
         </div>
         <Link className="primary" to="/" state={{ scrollTo: 'contact' }}>Get in touch <ArrowIcon /></Link>
       </Reveal>

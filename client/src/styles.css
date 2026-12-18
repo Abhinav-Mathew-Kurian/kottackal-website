@@ -2646,3 +2646,52 @@ footer.site-foot::after{content:'';position:absolute;z-index:-1;right:-12%;top:-
 .cmx-estate li small{flex-basis:100%;font-size:12.5px;color:var(--muted)}
 .cmx-hs{font-size:12.5px;font-weight:700;color:var(--muted)}
 .cmx-hs.ok{color:var(--st-pqc)}.cmx-hs.bad{color:var(--red)}
+
+/* ---------- admin panel (/admin) ---------- */
+.adm{min-height:100vh;background:#f7f7f5;color:#141414;padding:48px clamp(20px,5vw,64px) 80px;max-width:1200px;margin:0 auto;box-sizing:border-box}
+body:has(.adm){background:#f7f7f5}
+.adm h1{font-size:clamp(32px,4vw,44px);font-weight:600;margin:6px 0 4px;letter-spacing:-.01em}
+.adm .eyebrow{color:#e60000}
+.adm-sub{margin:0;color:#5a5c5b;font-size:15px}
+.adm-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.adm-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.adm .secondary{color:#141414;border-color:#d6d4cd}
+.adm-err{color:#bd000c;background:#fff1f1;border:1px solid #f3c4c4;border-radius:6px;padding:10px 14px;font-size:15px}
+.adm-tabs{display:flex;gap:6px;border-bottom:1px solid #e2e0da;margin-bottom:12px}
+.adm-tabs button{padding:10px 14px;font-size:15px;color:#5a5c5b;border-bottom:2px solid transparent;margin-bottom:-1px}
+.adm-tabs button.on{color:#141414;border-bottom-color:#e60000;font-weight:600}
+.adm-empty{color:#5a5c5b;padding:40px 0;font-size:16px}
+.adm-list{list-style:none;margin:0;padding:0}
+.adm-item{background:#fff;border:1px solid #e2e0da;border-radius:8px;margin-bottom:8px;overflow:hidden}
+.adm-item.open{border-color:#c9c6bd}
+.adm-row{display:grid;grid-template-columns:12px minmax(140px,1.1fr) auto minmax(0,2fr) auto;gap:16px;align-items:center;width:100%;text-align:left;padding:14px 18px}
+.adm-row:hover{background:#fbfbfa}
+.adm-row:focus-visible{outline:2px solid #e60000;outline-offset:-2px}
+.adm-dot{width:8px;height:8px;border-radius:50%;background:transparent;border:1px solid #c9c6bd}
+.adm-item.unread .adm-dot{background:#e60000;border-color:#e60000}
+.adm-who{display:flex;flex-direction:column;min-width:0}
+.adm-who b,.adm-who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-item:not(.unread) .adm-who b{font-weight:500}
+.adm-who small{color:#6b6d6c;font-size:13px}
+.adm-topic{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#3b3d3c;background:#f1f0ec;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.adm-preview{color:#5a5c5b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.adm-row time{color:#6b6d6c;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm-body{padding:4px 18px 20px 46px;border-top:1px solid #efeee9}
+.adm-body dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 24px;margin:16px 0}
+.adm-body dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b6d6c}
+.adm-body dd{margin:2px 0 0;overflow-wrap:anywhere}
+.adm-body dd a{color:#bd000c;text-decoration:underline}
+.adm-msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:16px;background:#fafaf8;border:1px solid #efeee9;border-radius:6px;padding:14px 16px;margin:0 0 16px}
+.adm-del:hover{color:#bd000c;border-color:#bd000c}
+.adm-lock{display:grid;place-items:center}
+.adm-login{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #e2e0da;border-radius:10px;padding:32px}
+.adm-login label{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#3b3d3c;margin-top:8px}
+.adm-login input{font-size:16px;line-height:1.4;font-family:inherit;color:#141414;background:#fff;border:1px solid #d6d4cd;border-radius:6px;padding:12px 14px}
+.adm-login input:focus-visible{outline:2px solid #e60000;outline-offset:1px}
+.adm-login .primary{justify-content:center;margin-top:8px}
+.adm-back{font-size:14px;color:#5a5c5b;text-align:center;margin-top:6px}
+@media (max-width:720px){
+  .adm-row{grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"d w t" "d p p"}
+  .adm-dot{grid-area:d}.adm-who{grid-area:w}.adm-row time{grid-area:t}.adm-preview{grid-area:p}.adm-topic{display:none}
+  .adm-body{padding-left:18px}
+}

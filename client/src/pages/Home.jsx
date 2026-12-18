@@ -8,7 +8,6 @@ import PartnerMarquee from '../components/PartnerMarquee.jsx'
 import ProductShowcase from '../components/ProductShowcase.jsx'
 import TrustQBand from '../components/TrustQBand.jsx'
 import CryptoScanBand from '../components/CryptoScanBand.jsx'
-import TeamGrid from '../components/TeamGrid.jsx'
 import BlogCard from '../components/BlogCard.jsx'
 import EvidenceFlow from '../components/EvidenceFlow.jsx'
 import ContactForm from '../components/ContactForm.jsx'
@@ -84,17 +83,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="team-teaser">
-        <Reveal className="team-head">
-          <p className="eyebrow">OUR TEAM</p>
-          <h2>The people behind the systems.</h2>
-          <p>A small team, with a lead for each product line.</p>
-        </Reveal>
-        <TeamGrid limit={3} />
-        <div className="section-cta">
-          <Link className="secondary" to="/about">Meet the full team <ArrowIcon /></Link>
-        </div>
-      </section>
 
       <section className="blog-teaser">
         <Reveal className="blog-head">

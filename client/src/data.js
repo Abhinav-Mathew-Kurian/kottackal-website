@@ -61,7 +61,7 @@ export const img = (src, sizes = '100vw') => {
 
 export { heroImage, earthImage, earthSm }
 
-export const CONTACT_EMAIL = 'hello@kottackal.com'
+export const CONTACT_EMAIL = 'director@kottackal.org'
 
 /* registered entities and where they sit */
 export const OFFICES = [
@@ -72,10 +72,10 @@ export const OFFICES = [
 export const NAV = [
   { label: 'Home', type: 'section', id: 'home' },
   { label: 'Products', type: 'section', id: 'products' },
-  { label: 'CryptoScan', type: 'route', path: '/cryptoscan' },
   { label: 'About', type: 'route', path: '/about' },
   { label: 'Blog', type: 'route', path: '/blog' },
   { label: 'Contact', type: 'section', id: 'contact' },
+  { label: 'CryptoScan', type: 'route', path: '/cryptoscan' },
 ]
 
 export const PARTNERS = [
@@ -312,7 +312,7 @@ export const FEATURES = [
     icon: 'lock',
     n: '01',
     title: 'Product Development',
-    body: 'End-to-end delivery, from research and prototyping to production-grade systems built to hold up in the real world.',
+    body: 'We take an idea all the way: the research, the first rough version, and the finished product that people rely on every day.',
     flow: ['IDEA', 'DEPLOY'],
     color: '#bd000c',
   },
@@ -320,7 +320,7 @@ export const FEATURES = [
     icon: 'layers',
     n: '02',
     title: 'Domain Knowledge',
-    body: 'Deep regulatory and operational fluency in power grids, healthcare, trade finance and energy infrastructure.',
+    body: 'We spend time with the people who run grids, hospitals and trade desks, so we understand their rules and their pressures before we build.',
     flow: ['CONTEXT', 'CLARITY'],
     color: '#e60000',
   },
@@ -328,7 +328,7 @@ export const FEATURES = [
     icon: 'network',
     n: '03',
     title: 'Technology, Applied',
-    body: 'Quantum-secured links, zero-knowledge proofs, knowledge graphs and multi-agent AI, used only where they beat the plain alternative.',
+    body: 'We use advanced tools like quantum-secured links and AI only when they truly do the job better than something simpler.',
     flow: ['RESEARCH', 'SOLUTIONS'],
     color: '#d9d6c9',
   },
@@ -376,7 +376,7 @@ export const BLOG_POSTS = [
     image: pressQcr,
     category: 'Press',
     date: '2026-11-07',
-    title: 'Quantum Computing Report names Kottackal Business Solutions in CO.LAB Q’s first cohort',
+    title: 'Quantum Computing Report names Kottackal in CO.LAB Q’s first cohort',
     excerpt: 'Quantum Computing Report covered the launch of CO.LAB Q, a 12-month studio built to take quantum technology from proof to enterprise deployment.',
     source: { name: 'Quantum Computing Report', url: 'https://quantumcomputingreport.com/co-lab-selects-four-startups-for-inaugural-co-lab-q-commercialization-studio-in-chattanooga/' },
     pull: 'The four selected companies—RidgeQuantum, Superquantum, esoteriq, and Kottackal Business Solutions—will follow structured commercialization roadmaps, connecting directly with regional quantum testbeds, technical partners, and prospective customers.',
@@ -440,7 +440,7 @@ export const BLOG_POSTS = [
     excerpt: 'We are one of four startups in the inaugural cohort of CO.LAB Q, a 12-month quantum commercialization studio in Chattanooga, Tennessee.',
     quote: CEO_QUOTE,
     body: [
-      'Kottackal Business Solutions has been selected for the inaugural cohort of CO.LAB Q, the 12-month quantum commercialization studio run by The Company Lab (CO.LAB) in Chattanooga, Tennessee. We are one of four companies, alongside Ridge Quantum, Superquantum and Esoteriq.',
+      'Kottackal has been selected for the inaugural cohort of CO.LAB Q, the 12-month quantum commercialization studio run by The Company Lab (CO.LAB) in Chattanooga, Tennessee. We are one of four companies, alongside Ridge Quantum, Superquantum and Esoteriq.',
       'CO.LAB Q connects its teams with Chattanooga’s quantum infrastructure, including the EPB Quantum Center’s IonQ Forte Enterprise system and the city’s quantum communications network, with technical experts, customers and capital. Its founding partners include EPB, Quantinuum, Davidson Technologies, the University of Tennessee at Chattanooga, Middle Tennessee Electric, Quantum Machines and Classiq, with research collaboration from Oak Ridge National Laboratory.',
       'Our work in the program is secure sensing and intelligence for critical assets: quantum and classical sensors, secure networking, data fusion and AI, for energy and battery operators, industrial infrastructure and defense.',
       'The selection was covered by The Quantum Insider, Quantum Computing Report, the Chattanooga Times Free Press, Teknovation and IJR News.',

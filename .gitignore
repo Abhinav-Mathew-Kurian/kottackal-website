@@ -8,3 +8,4 @@ dist/
 .claude/
 client/dist/
 server/.env
+server/data/

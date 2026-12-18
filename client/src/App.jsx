@@ -17,6 +17,8 @@ const About = lazy(loadAbout)
 const Blog = lazy(loadBlog)
 const BlogPost = lazy(loadPost)
 const CryptoScan = lazy(loadCryptoScan)
+// the admin panel: never prefetched, and shown without the site's header and footer
+const Admin = lazy(() => import('./pages/Admin.jsx'))
 
 function usePrefetchPages() {
   useEffect(() => {
@@ -43,6 +45,14 @@ function ScrollToTop() {
 export default function App() {
   const location = useLocation()
   usePrefetchPages()
+
+  if (location.pathname === '/admin') {
+    return (
+      <Suspense fallback={<div className="route-wait" />}>
+        <Admin />
+      </Suspense>
+    )
+  }
 
   return (
     <>

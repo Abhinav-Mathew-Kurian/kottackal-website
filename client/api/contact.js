@@ -2,16 +2,20 @@
   POST /api/contact: the website's contact form.
   Runs as a Vercel function in production and is mounted by server/index.js in development.
 
-  Delivery goes through Resend's HTTPS API (no SDK). Configure on the host:
-    RESEND_API_KEY   the API key (required; without it the endpoint answers 503 and the form
-                     tells the visitor to email directly)
-    CONTACT_TO       where messages land (default hello@kottackal.com)
-    CONTACT_FROM     a sender on a domain verified in Resend, e.g. "Kottackal website <web@kottackal.com>"
+  Every message goes straight into the admin panel (/admin), through the store in ./_store.js.
+  An email copy is optional, through Resend's HTTPS API (no SDK), when the host sets:
+    RESEND_API_KEY   the API key (without it no email is sent; the panel still gets the message)
+    CONTACT_TO       where the copy lands (default director@kottackal.org)
+    CONTACT_FROM     a sender on a domain verified in Resend, e.g. "Kottackal website <web@kottackal.org>"
+  With neither a store nor Resend configured the endpoint answers 503 and the form tells the
+  visitor to email directly.
 
   Defences: JSON only, small body, same-origin check, strict field validation and length caps,
   a honeypot field, a minimum fill time, a per-IP limit, and no user text ever reaches a header.
 */
 
+import { randomUUID } from 'node:crypto'
+import { storeReady, putMessage } from './_store.js'
 import { validate } from '../src/contactRules.js'
 
 const MIN_FILL_MS = 2500
@@ -49,7 +53,7 @@ function sameOrigin(req) {
 async function deliver(f) {
   const key = process.env.RESEND_API_KEY
   if (!key) return { ok: false, unconfigured: true }
-  const to = process.env.CONTACT_TO || 'hello@kottackal.com'
+  const to = process.env.CONTACT_TO || 'director@kottackal.org'
   const from = process.env.CONTACT_FROM || 'Kottackal website <onboarding@resend.dev>'
   const subject = `Website enquiry · ${f.topic} · ${f.name}`.slice(0, 180)
   const rows = [['Name', f.name], ['Email', f.email], ['Organisation', f.company || '—'], ['Topic', f.topic]]
@@ -98,8 +102,19 @@ export default async function handler(req, res) {
   const { fields, errors } = validate(body)
   if (Object.keys(errors).length) return res.status(422).json({ error: 'invalid', fields: errors })
 
+  // 1. the admin panel
+  let saved = false
+  if (storeReady()) {
+    try {
+      await putMessage({ id: randomUUID(), at: new Date().toISOString(), read: false, ...fields })
+      saved = true
+    } catch {
+      saved = false
+    }
+  }
+  // 2. an optional email copy; when the message is already saved, a mail failure is not the visitor's problem
   const sent = await deliver(fields)
-  if (sent.unconfigured) return res.status(503).json({ error: 'unconfigured' })
-  if (!sent.ok) return res.status(502).json({ error: 'delivery' })
-  return res.status(200).json({ ok: true })
+  if (saved || sent.ok) return res.status(200).json({ ok: true })
+  if (!storeReady() && sent.unconfigured) return res.status(503).json({ error: 'unconfigured' })
+  return res.status(502).json({ error: 'delivery' })
 }

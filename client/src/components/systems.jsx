@@ -111,7 +111,7 @@ export const SYSTEMS = {
   },
 
   'vericura-ai': {
-    w: 1200, h: 580,
+    w: 1200, h: 620,
     label: 'VeriCura AI architecture: clinical records are coded by clinical NLP and resolved, Decision and Context agents run in parallel over a vector memory and the knowledge graph, the Evidence agent feeds a guard-railed narrative to the doctor, and de-identified data goes to IPFS, a Groth16 prover and Ethereum anchors.',
     zones: [
       { label: 'Intake', x: 16, y: 40, w: 216, h: 520 },
@@ -146,7 +146,7 @@ export const SYSTEMS = {
       { a: 'eA', b: 'narr' },
       { a: 'narr', b: 'doctor', hot: true },
       { a: 'doc', b: 'deid', d: 'M32 120 C4 120 4 490 32 490' },
-      { a: 'deid', b: 'ipfs', d: 'M116 520 C116 566 899 566 899 390', dur: 4 },
+      { a: 'deid', b: 'ipfs', d: 'M116 520 V578 Q116 594 132 594 H883 Q899 594 899 578 V390', dur: 4 },
       { a: 'ipfs', b: 'zk' },
       { a: 'zk', b: 'chain', hot: true },
     ],
